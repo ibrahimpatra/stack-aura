@@ -149,10 +149,8 @@ export default function Hero() {
 
       <div className="relative max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center" style={{ zIndex: 2, minHeight: '100vh', paddingTop: 120, paddingBottom: 130 }}>
         <div>
-          <h1 className="flex items-center gap-3 mb-6" style={{ fontFamily: 'IBM Plex Sans,sans-serif', fontSize: '1rem', fontWeight: 600, letterSpacing: isAr ? 0 : '0.16em', textTransform: 'uppercase', color: '#C3C7DB' }}>
-            <span className="ar" style={{ fontSize: '1.4rem', color: '#FF5A63', letterSpacing: 0, textTransform: 'none' }}>{isAr ? t('hero.hello') : 'مرحباً'}</span>
-            {t('hero.eyebrow')}
-          </h1>
+          {/* Page title for Google + screen readers (not shown on screen) */}
+          <h1 className="sr-only">{t('hero.eyebrow')}</h1>
 
           <div key={`${i}-${isAr}`} className="slide-in">
             <div className="mb-3 flex items-center gap-3" style={{ color: '#FF5A63', fontSize: '1.05rem' }}>

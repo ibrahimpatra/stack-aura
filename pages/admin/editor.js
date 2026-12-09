@@ -8,7 +8,9 @@ import TagPicker from '../../components/admin/TagPicker';
 import ImageUploader from '../../components/admin/ImageUploader';
 import { figureHtml } from '../../lib/media';
 
-function slugify(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
+import { slugTyping, slugFinal } from '../../lib/slug';
+import { explainFirebaseError } from '../../lib/firebaseErrors';
+const slugify = slugFinal;
 
 export default function BlogEditor() {
   const { user, loading } = useAuth();
@@ -55,7 +57,7 @@ export default function BlogEditor() {
     try {
       const { db } = await import('../../lib/firebase');
       const { collection, addDoc, doc, updateDoc, serverTimestamp } = await import('firebase/firestore');
-      const payload = { ...form, tag: form.tags[0] || '', tagColor: '#DB333D', updatedAt: serverTimestamp() };
+      const payload = { ...form, slug: slugFinal(form.slug), tag: form.tags[0] || '', tagColor: '#DB333D', updatedAt: serverTimestamp() };
       if (id) {
         await updateDoc(doc(db, 'posts', id), payload);
         setMessage('Post updated!');
@@ -65,7 +67,7 @@ export default function BlogEditor() {
         setMessage('Post published!');
         setTimeout(() => router.push('/admin'), 1500);
       }
-    } catch (err) { alert('Save failed: ' + err.message); }
+    } catch (err) { alert(explainFirebaseError(err)); }
     setSaving(false);
     setTimeout(() => setMessage(''), 3000);
   };
@@ -117,7 +119,7 @@ export default function BlogEditor() {
               {/* Slug */}
               <div className="flex items-center gap-2">
                 <span className="text-xs" style={{ color: '#9CA3AF', fontFamily: 'IBM Plex Mono,monospace' }}>slug:</span>
-                <input type="text" value={form.slug} onChange={(e) => up('slug')(slugify(e.target.value))}
+                <input type="text" value={form.slug} onChange={(e) => up('slug')(slugTyping(e.target.value))} onBlur={(e) => up('slug')(slugFinal(e.target.value))}
                   className="flex-1 text-xs bg-transparent outline-none"
                   style={{ color: '#DB333D', fontFamily: 'IBM Plex Mono,monospace' }} />
               </div>

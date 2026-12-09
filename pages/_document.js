@@ -1,5 +1,6 @@
 import { Html, Head, Main, NextScript } from 'next/document';
-import { SITE } from '../lib/seo';
+import { SITE, SOCIAL } from '../lib/seo';
+import { jsonLd } from '../lib/safeUrl';
 
 export default function Document(props) {
   const locale = props.locale || 'en';
@@ -19,7 +20,7 @@ export default function Document(props) {
     email: SITE.email,
     logo: `${SITE.url}/logo.png`,
     image: `${SITE.url}/og/og-default.png`,
-    sameAs: [`https://twitter.com/stackauradigital`, `https://linkedin.com/company/stackaura-digital`],
+    ...(Object.values(SOCIAL).filter(Boolean).length ? { sameAs: Object.values(SOCIAL).filter(Boolean) } : {}),
   };
   return (
     <Html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
@@ -33,7 +34,7 @@ export default function Document(props) {
         <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="theme-color" content="#000129" />
         <meta name="author" content={SITE.name} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       </Head>
       <body>
         <Main />

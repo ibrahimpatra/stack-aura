@@ -1,14 +1,18 @@
 // Saves a visitor's name + phone from the chat widget (Admin → Assistant → Leads).
-const hits = new Map();
+import { clientIp } from '../../lib/clientIp';
+import { makeLimiter } from '../../lib/rateLimit';
+import { normalizePhone } from '../../lib/phone';
+
+const perIp = makeLimiter({ windowMs: 60 * 60 * 1000, max: 6 });
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
-  const now = Date.now(); const arr = (hits.get(ip) || []).filter((t) => now - t < 3600000); arr.push(now); hits.set(ip, arr);
-  if (arr.length > 6) return res.status(429).json({ error: 'rate_limited' });
+  if (perIp(clientIp(req))) return res.status(429).json({ error: 'rate_limited' });
 
   const { name = '', phone = '', message = '', locale = 'en', page = '' } = req.body || {};
-  const n = String(name).trim().slice(0, 80); const p = String(phone).trim().slice(0, 25);
+  const n = String(name).trim().slice(0, 80);
+  const p = normalizePhone(String(phone).slice(0, 40)).slice(0, 25); // Arabic digits → 0-9
   if (n.length < 2 || !/^[+0-9 ()-]{6,25}$/.test(p)) return res.status(400).json({ error: 'invalid' });
   try {
     const { db } = await import('../../lib/firebase');

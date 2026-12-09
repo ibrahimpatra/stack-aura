@@ -70,7 +70,7 @@ export default function Blog({ posts = [] }) {
                       <h2 className="font-bold mb-2" style={{ fontFamily: 'Syne,sans-serif', color: 'var(--ink)', fontSize: '1.1rem' }}>{loc(post, 'title', locale)}</h2>
                       <p className="text-sm leading-relaxed" style={{ color: 'var(--body)', fontFamily: 'IBM Plex Sans,sans-serif' }}>{loc(post, 'excerpt', locale)}</p>
                     </div>
-                    <ArrowRight size={16} className="flip-rtl" style={{ color: 'var(--mute)', flexShrink: 0 }} className="mt-1" />
+                    <ArrowRight size={16} className="flip-rtl mt-1" style={{ color: 'var(--mute)', flexShrink: 0 }} />
                   </div>
                 </Link>
               ))}
@@ -84,18 +84,11 @@ export default function Blog({ posts = [] }) {
   );
 }
 
-export async function getServerSideProps() {
-  let posts = [];
-  try {
-    const { db } = await import('../lib/firebase');
-    if (db) {
-      const { collection, getDocs, orderBy, query } = await import('firebase/firestore');
-      const snap = await getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc')));
-      posts = snap.docs.map((d) => {
-        const data = d.data();
-        return { id: d.id, title: data.title || '', title_ar: data.title_ar || '', excerpt_ar: data.excerpt_ar || '', excerpt: data.excerpt || '', slug: data.slug || d.id, tag: data.tag || '', tags: data.tags || [], coverImage: data.coverImage || '', coverAlt: data.coverAlt || '', readTime: data.readTime || '', createdAt: data.createdAt?.toDate?.()?.toISOString() || null };
-      });
-    }
-  } catch {}
+export async function getServerSideProps({ res }) {
+  const { fetchList, iso } = await import('../lib/serverData');
+  const { publicCache, failed } = await import('../lib/cache');
+  const { items, error } = await fetchList('posts');
+  if (error) failed(res); else publicCache(res, { s: 60, swr: 600 });
+  const posts = items.map((d) => ({ id: d.id, title: d.title || '', title_ar: d.title_ar || '', excerpt: d.excerpt || '', excerpt_ar: d.excerpt_ar || '', slug: d.slug || d.id, tag: d.tag || '', tags: d.tags || [], coverImage: d.coverImage || '', coverAlt: d.coverAlt || '', readTime: d.readTime || '', createdAt: iso(d.createdAt) }));
   return { props: { posts } };
 }

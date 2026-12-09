@@ -19,12 +19,16 @@ npm run dev
 - Marketing tone: edit the sentences in those two files. Nothing else needs touching.
 
 ## AI assistant (chat widget)
-- Powered by **Google Gemini**. In `.env.local`:
-  `GEMINI_API_KEY=...` (get one at aistudio.google.com/apikey — keep it server-side, no `NEXT_PUBLIC_`) and optionally `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- Powered by **Google Gemini**. Set `GEMINI_API_KEY=...` (aistudio.google.com/apikey — server-side only, no `NEXT_PUBLIC_`).
+- **Automatic model fallback** (`lib/gemini.js`): Google retires models often, so it tries `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.8-flash` → `gemini-flash-latest` → … in order, remembers the one that works, and if all fail it asks Google which models your key can use. Leave `GEMINI_MODEL` empty, or list models separated by commas to force an order.
+- **The key must exist on the SERVER at runtime.** Vercel: Project → Settings → Environment Variables, then redeploy. Firebase Hosting: put it in a file named `.env` (not `.env.local`) in the project root, then deploy again.
 - It answers from: your site copy, your **real projects and blog posts** (read live from Firestore), and the answers you teach it.
 - **Admin → AI Assistant**: see leads (name + phone), see questions it could not answer, write the answer once → it remembers it. This is how it “learns” (it retrieves what you taught; it does not retrain a model).
 - Safety: it only answers from the knowledge, never invents prices or facts, never talks about who works here (“we”), and has a per-visitor rate limit. Set a spending cap on your Google AI key.
 - Without a key the widget shows a polite message with a WhatsApp button.
+
+## Something not working? → Admin → System check
+Open `/admin/health`. It tests login, reading, saving, image upload, your own-domain image route and the AI with real requests, and tells you exactly how to fix whatever fails (for example “publish firestore.rules”).
 
 ## Admin (private)
 Triple-click the logo, or open `/login`.
@@ -43,17 +47,32 @@ Uploads are auto-compressed to WebP, named from the alt text, cached for a year,
 
 ### One-time Firebase setup
 1. Console → **Storage → Get started** (needs the pay-as-you-go plan; a small site normally stays in the free quota — check current pricing).
-2. `firebase deploy --only firestore:rules,storage` (files `firestore.rules`, `storage.rules`). **Important:** these rules also keep leads and chat logs private.
+2. `firebase deploy --only firestore:rules,storage` (files `firestore.rules`, `storage.rules`) — or paste them in Console → Firestore → Rules / Storage → Rules → Publish. “Missing or insufficient permissions” when saving always means these rules are not published (or you are logged out). They also keep leads and chat logs private.
+   Also: Console → Authentication → Settings → User actions → turn OFF “Enable create (sign-up)”.
 3. `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` set.
 
-## Sitemaps
-Submit only `https://www.stackaura.cc/sitemap.xml` in Search Console. It lists `sitemap-0.xml` (static pages, both languages, images that exist) and `server-sitemap.xml` (live projects, posts and images, both languages).
-Add the non-www domain as a redirect to `www` in Firebase Hosting and use a *Domain* property in Search Console.
+## Sitemaps (Google Search Console)
+Submit these two (as separate entries):
+- `https://www.stackaura.cc/sitemap.xml` — all static pages in both languages with hreflang (+ images that exist).
+- `https://www.stackaura.cc/server-sitemap.xml` — live: every project, blog post and image (never empty).
+`sitemap-0.xml` is just an identical copy kept so older submissions still work; remove it in Search Console if it shows an error.
+If Search Console says “Couldn't fetch”: Sitemaps → ⋮ → Remove, submit again, then URL Inspection → paste the sitemap URL → “Test live URL” to see the real reason. Open `/robots.txt` and make sure there is no `Disallow: /`. The property must be a Domain property (or exactly the `www` URL-prefix one).
+Add the non-www domain as a redirect to `www` in Firebase Hosting.
+
+## Social links
+Fill `SOCIAL` in `lib/seo.js` with your real profile URLs. Empty ones are not shown anywhere (footer or Google business data).
 
 ## Before launch
 - [ ] `NEXT_PUBLIC_WHATSAPP` = real number (currently a placeholder!)
 - [ ] `hello@stackaura.cc` mailbox exists (or change `SITE.email` in `lib/seo.js`)
-- [ ] `GEMINI_API_KEY` set on the server
+- [ ] `GEMINI_API_KEY` set on the server (then Admin → System check → AI shows green)
 - [ ] Storage enabled + rules published
 - [ ] Images added to `public/images/`
 - [ ] Social links in `components/ui/Footer.js` and `pages/_document.js`
+
+
+## Before you deploy (important)
+1. Replace `admin@example.com` with your real admin email in **both** `firestore.rules` and `storage.rules`, then publish the rules (`firebase deploy --only firestore:rules,storage`).
+2. Set `NEXT_PUBLIC_ADMIN_EMAIL`, `NEXT_PUBLIC_SITE_URL=https://www.stackaura.cc`, the Firebase keys and `GEMINI_API_KEY` (see `.env.local.example`). Optional: `GEMINI_MODEL` to force one model.
+3. Domain: pick ONE canonical host (www). The other host must do a single 301 to it. Submit `https://www.stackaura.cc/sitemap.xml` in Search Console.
+4. AI usage and available models: Admin -> AI.

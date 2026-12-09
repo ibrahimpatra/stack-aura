@@ -23,7 +23,8 @@ function Item({ name }) {
 export default function TechMarquee({ technologies }) {
   const { t } = useT();
   const list = useMemo(() => {
-    const base = (technologies?.length ? technologies : DEFAULT_TECH).filter((t) => t.toLowerCase() !== 'seo');
+    let base = (technologies?.length ? technologies : DEFAULT_TECH).filter((t) => String(t).toLowerCase() !== 'seo');
+    if (!base.length) base = DEFAULT_TECH;
     let out = [...base];
     while (out.length < 18) out = [...out, ...base];   // make sure the strip is always long enough
     return out;

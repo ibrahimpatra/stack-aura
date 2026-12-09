@@ -57,33 +57,24 @@ export default function Home({ projects, posts, projectClients, technologies }) 
   );
 }
 
-export async function getServerSideProps() {
-  let projects = [], posts = [], projectClients = [], technologies = [];
-  try {
-    const { db } = await import('../lib/firebase');
-    if (db) {
-      const { collection, getDocs, orderBy, query, limit, where } = await import('firebase/firestore');
+export async function getServerSideProps({ res }) {
+  const { fetchList, iso } = await import('../lib/serverData');
+  const { safeUrl } = await import('../lib/safeUrl');
+  const { publicCache, failed } = await import('../lib/cache');
+  let technologies = [];
+  try { const { getTaxonomy } = await import('../lib/taxonomy'); technologies = await getTaxonomy('technologies'); } catch {}
 
-      // Technology library (feeds the logo strip)
-      try { const { getTaxonomy } = await import('../lib/taxonomy'); technologies = await getTaxonomy('technologies'); } catch {}
+  const [pr, po] = await Promise.all([fetchList('projects', { max: 60 }), fetchList('posts', { max: 30 })]);
+  if (pr.error || po.error) failed(res); else publicCache(res, { s: 60, swr: 600 });
 
-      // Projects
-      const pq = query(collection(db, 'projects'), where('featured', '==', true), orderBy('order', 'asc'), limit(4));
-      const psnap = await getDocs(pq).catch(() => getDocs(query(collection(db, 'projects'), orderBy('createdAt', 'desc'), limit(4))));
-      projects = psnap.docs.map((d) => {
-        const data = d.data();
-        return { id: d.id, title: data.title || '', title_ar: data.title_ar || '', excerpt_ar: data.excerpt_ar || '', description_ar: data.description_ar || '', slug: data.slug || d.id, client: data.client || '', excerpt: data.excerpt || '', description: data.description || '', images: data.images || [], tags: data.tags || [], liveUrl: data.liveUrl || '', featured: data.featured || false };
-      });
-      projectClients = projects.map((p) => p.client).filter(Boolean);
+  // featured projects first (by `order`), then newest. Works even if `featured`/`order`/`createdAt` are missing.
+  const projects = [...pr.items]
+    .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (a.order ?? 999) - (b.order ?? 999))
+    .slice(0, 4)
+    .map((d) => ({ id: d.id, title: d.title || '', title_ar: d.title_ar || '', excerpt: d.excerpt || '', excerpt_ar: d.excerpt_ar || '', description: d.description || '', description_ar: d.description_ar || '', slug: d.slug || d.id, client: d.client || '', images: d.images || [], tags: d.tags || [], liveUrl: safeUrl(d.liveUrl) }));
+  const projectClients = projects.map((p) => p.client).filter(Boolean);
 
-      // Posts
-      const bq = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(3));
-      const bsnap = await getDocs(bq);
-      posts = bsnap.docs.map((d) => {
-        const data = d.data();
-        return { id: d.id, title: data.title || '', title_ar: data.title_ar || '', excerpt_ar: data.excerpt_ar || '', description_ar: data.description_ar || '', excerpt: data.excerpt || '', slug: data.slug || d.id, tag: (data.tags && data.tags[0]) || data.tag || 'Article', tagColor: '#DB333D', coverImage: data.coverImage || '', coverAlt: data.coverAlt || '', readTime: data.readTime || '5 min', date: data.createdAt?.toDate?.()?.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) || '' };
-      });
-    }
-  } catch {}
+  const posts = po.items.slice(0, 3).map((d) => ({ id: d.id, title: d.title || '', title_ar: d.title_ar || '', excerpt: d.excerpt || '', excerpt_ar: d.excerpt_ar || '', slug: d.slug || d.id, tag: (d.tags && d.tags[0]) || d.tag || 'Article', coverImage: d.coverImage || '', coverAlt: d.coverAlt || '', readTime: d.readTime || '', createdAt: iso(d.createdAt) }));
+
   return { props: { projects, posts, projectClients, technologies } };
 }

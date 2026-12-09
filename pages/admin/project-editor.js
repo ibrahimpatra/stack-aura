@@ -8,7 +8,9 @@ import TagPicker from '../../components/admin/TagPicker';
 import ImageUploader from '../../components/admin/ImageUploader';
 import { normImages } from '../../lib/media';
 
-function slugify(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
+import { slugTyping, slugFinal } from '../../lib/slug';
+import { explainFirebaseError } from '../../lib/firebaseErrors';
+const slugify = slugFinal;
 
 export default function ProjectEditor() {
   const { user, loading } = useAuth();
@@ -57,7 +59,7 @@ export default function ProjectEditor() {
     try {
       const { db } = await import('../../lib/firebase');
       const { collection, addDoc, doc, updateDoc, serverTimestamp } = await import('firebase/firestore');
-      const payload = { ...form, updatedAt: serverTimestamp() };
+      const payload = { ...form, slug: slugFinal(form.slug), updatedAt: serverTimestamp() };
       if (id) {
         await updateDoc(doc(db, 'projects', id), payload);
         setMessage('Project updated!');
@@ -67,7 +69,7 @@ export default function ProjectEditor() {
         setMessage('Project saved!');
         setTimeout(() => router.push('/admin'), 1500);
       }
-    } catch (err) { alert('Save failed: ' + err.message); }
+    } catch (err) { alert(explainFirebaseError(err)); }
     setSaving(false);
     setTimeout(() => setMessage(''), 3000);
   };
@@ -113,7 +115,7 @@ export default function ProjectEditor() {
               <div>
                 <label className="text-xs mb-1.5 block" style={{ color: '#6B7280', fontFamily: 'IBM Plex Sans,sans-serif' }}>URL Slug</label>
                 <input className="input" style={{ fontFamily: 'IBM Plex Mono,monospace', color: '#DB333D', fontSize: '0.8rem' }}
-                  value={form.slug} onChange={(e) => up('slug')(slugify(e.target.value))} />
+                  value={form.slug} onChange={(e) => up('slug')(slugTyping(e.target.value))} onBlur={(e) => up('slug')(slugFinal(e.target.value))} />
               </div>
               <div>
                 <label className="text-xs mb-1.5 block" style={{ color: '#6B7280', fontFamily: 'IBM Plex Sans,sans-serif' }}>Display Order</label>

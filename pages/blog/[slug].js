@@ -113,14 +113,20 @@ export default function BlogPost({ post }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
+  const { cleanHtml } = await import('../../lib/safe');
+  const { publicCache, failed } = await import('../../lib/cache');
   try {
     const { db } = await import('../../lib/firebase');
-    if (!db) return { props: { post: null } };
-    const { collection, getDocs, query, where } = await import('firebase/firestore');
-    const snap = await getDocs(query(collection(db, 'posts'), where('slug', '==', params.slug)));
-    if (snap.empty) return { props: { post: null } };
-    const d = snap.docs[0]; const data = d.data();
-    return { props: { post: { id: d.id, title: data.title || '', title_ar: data.title_ar || '', excerpt_ar: data.excerpt_ar || '', content_ar: data.content_ar || '', excerpt: data.excerpt || '', content: data.content || '', slug: data.slug || params.slug, tag: data.tag || '', tags: data.tags?.length ? data.tags : (data.tag ? [data.tag] : []), tagColor: data.tagColor || '#DB333D', coverAlt: data.coverAlt || '', updatedAt: data.updatedAt?.toDate?.()?.toISOString() || null, readTime: data.readTime || '', coverImage: data.coverImage || null, createdAt: data.createdAt?.toDate?.()?.toISOString() || null } } };
-  } catch { return { props: { post: null } }; }
+    if (!db) { failed(res); return { props: { post: null } }; }   // temporary problem → Google retries later
+    const { collection, getDocs, getDoc, doc, query, where, limit } = await import('firebase/firestore');
+    let d = null;
+    const snap = await getDocs(query(collection(db, 'posts'), where('slug', '==', params.slug), limit(1)));
+    if (!snap.empty) d = snap.docs[0];
+    else { const byId = await getDoc(doc(db, 'posts', params.slug)); if (byId.exists()) d = byId; }   // entries saved without a slug use their id
+    if (!d) return { notFound: true };                                                                // really missing → real 404
+    const data = d.data();
+    publicCache(res, { s: 60, swr: 600 });
+    return { props: { post: { id: d.id, title: data.title || '', title_ar: data.title_ar || '', excerpt_ar: data.excerpt_ar || '', content_ar: cleanHtml(data.content_ar || ''), excerpt: data.excerpt || '', content: cleanHtml(data.content || ''), slug: data.slug || params.slug, tag: data.tag || '', tags: data.tags?.length ? data.tags : (data.tag ? [data.tag] : []), tagColor: data.tagColor || '#DB333D', coverAlt: data.coverAlt || '', updatedAt: data.updatedAt?.toDate?.()?.toISOString() || null, readTime: data.readTime || '', coverImage: data.coverImage || null, createdAt: data.createdAt?.toDate?.()?.toISOString() || null } } };
+  } catch (e) { console.error('[blog page]', e?.code || e?.message); failed(res); return { props: { post: null } }; }
 }

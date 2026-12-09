@@ -1,19 +1,15 @@
-// AI assistant endpoint — powered by Google Gemini.
-// Needs GEMINI_API_KEY (server-side only; never exposed to the browser). Optional: GEMINI_MODEL.
+// AI assistant endpoint: Google Gemini with automatic model fallback (see lib/gemini.js).
+// Needs GEMINI_API_KEY (server side only). Optional: GEMINI_MODEL (override, comma separated), AI_DAILY_CAP, AI_DEADLINE_MS.
+// Visitors only ever see a short friendly message; the real reason goes to the server log and Admin → AI usage.
 import { staticKnowledge, dynamicKnowledge, SYSTEM_RULES } from '../../lib/knowledge';
+import { generate, explain } from '../../lib/gemini';
+import { clientIp } from '../../lib/clientIp';
+import { makeLimiter } from '../../lib/rateLimit';
 
-const KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const BASE = process.env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com'; // (only changed for testing)
-const hits = new Map(); // simple per-IP rate limit (resets when the server restarts)
+export const config = { maxDuration: 30 }; // seconds (Vercel). The model deadline below stays safely under this.
 
-function limited(ip) {
-  const now = Date.now();
-  const arr = (hits.get(ip) || []).filter((t) => now - t < 10 * 60 * 1000);
-  arr.push(now); hits.set(ip, arr);
-  if (hits.size > 5000) hits.clear();
-  return arr.length > 24;
-}
+const perIp = makeLimiter({ windowMs: 10 * 60 * 1000, max: 24 });
+const everyone = makeLimiter({ windowMs: 60 * 1000, max: 120 }); // overall brake for one server instance
 
 async function logChat(entry) {
   try {
@@ -25,42 +21,35 @@ async function logChat(entry) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
-  if (!KEY) return res.status(503).json({ error: 'not_configured' });
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
-  if (limited(ip)) return res.status(429).json({ error: 'rate_limited' });
+  if (perIp(clientIp(req))) return res.status(429).json({ error: 'rate_limited' });
+  if (everyone('all')) return res.status(429).json({ error: 'busy' });
 
   const { messages = [], locale = 'en' } = req.body || {};
-  const clean = (Array.isArray(messages) ? messages : [])
+  // send less: last 8 turns, 800 characters each
+  const contents = (Array.isArray(messages) ? messages : [])
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .slice(-10).map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 1200) }] }));
-  while (clean.length && clean[0].role !== 'user') clean.shift();
-  if (!clean.length || clean[clean.length - 1].role !== 'user') return res.status(400).json({ error: 'bad_request' });
+    .slice(-8).map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content.slice(0, 800) }] }));
+  while (contents.length && contents[0].role !== 'user') contents.shift();
+  if (!contents.length || contents[contents.length - 1].role !== 'user') return res.status(400).json({ error: 'bad_request' });
 
   try {
     const knowledge = `${staticKnowledge()}${await dynamicKnowledge()}`;
     const system = `${SYSTEM_RULES}\nThe visitor's site language is: ${locale === 'ar' ? 'Arabic' : 'English'}.\n\nKNOWLEDGE:\n${knowledge}`;
+    const out = await generate({ system, contents, maxOutputTokens: 700, profile: 'quick', source: 'chat' });
 
-    const generationConfig = { maxOutputTokens: 800, temperature: 0.5 };
-    // Gemini 2.5 Flash "thinks" by default (slower + costs tokens). A support chat doesn't need it.
-    if (/2\.5-flash/.test(MODEL)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-
-    const r = await fetch(`${BASE}/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': KEY },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: clean, generationConfig }),
-    });
-    if (!r.ok) return res.status(502).json({ error: 'upstream' });
-    const data = await r.json();
-    let text = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+    let text = out.text;
     const unsure = /\[\[UNSURE\]\]/.test(text);
     text = text.replace(/\[\[UNSURE\]\]/g, '').trim();
     if (!text) return res.status(502).json({ error: 'empty' });
 
-    const q = clean[clean.length - 1].parts[0].text.slice(0, 500);
-    logChat({ q, a: text.slice(0, 2000), unsure, locale });
+    logChat({ q: contents[contents.length - 1].parts[0].text.slice(0, 500), a: text.slice(0, 2000), unsure, locale: locale === 'ar' ? 'ar' : 'en' });
     return res.status(200).json({ reply: text, unsure });
-  } catch {
-    return res.status(502).json({ error: 'failed' });
+  } catch (e) {
+    console.error('[chat] failed:', e?.code || '', explain(e), JSON.stringify(e?.tried || []));
+    const code = e?.code || 'failed';
+    const status = code === 'not_configured' ? 503 : code === 'timeout' ? 504 : code === 'daily_cap' ? 429 : 502;
+    return res.status(status).json({ error: code });
   }
 }

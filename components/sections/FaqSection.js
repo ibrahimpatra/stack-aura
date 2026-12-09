@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { Plus, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { useT } from '../../lib/i18n';
+import { jsonLd } from '../../lib/safeUrl';
 
 // Accordion + FAQ structured data (can earn rich answers in Google).
 export default function FaqSection() {
@@ -11,7 +12,7 @@ export default function FaqSection() {
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
   return (
     <section id="faq" className="light py-24 px-6 relative z-10" style={{ background: 'var(--bg)' }}>
-      <Head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} /></Head>
+      <Head><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} /></Head>
       <div className="max-w-4xl mx-auto">
         <div className="mb-10 reveal">
           <div className="section-label mb-4">{t('faq.label')}</div>
