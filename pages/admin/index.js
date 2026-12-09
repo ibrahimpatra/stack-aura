@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
-import { PlusCircle, Edit3, Trash2, LogOut, FileText, Briefcase, Eye, Star } from 'lucide-react';
+import { PlusCircle, Edit3, Trash2, LogOut, FileText, Briefcase, Eye, Star, RefreshCw, AlertTriangle } from 'lucide-react';
+import { fetchList } from '../../lib/serverData';
+import { explainFirebaseError } from '../../lib/firebaseErrors';
 
 function formatDate(ts) {
   if (!ts) return '—';
@@ -18,26 +20,20 @@ export default function Admin() {
   const [posts, setPosts] = useState([]);
   const [projects, setProjects] = useState([]);
   const [dataLoading, setDataLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => { if (!loading && !user) router.push('/login'); }, [user, loading, router]);
 
-  useEffect(() => {
-    if (!user) return;
-    (async () => {
-      try {
-        const { db } = await import('../../lib/firebase');
-        if (!db) return;
-        const { collection, getDocs, orderBy, query } = await import('firebase/firestore');
-        const [psnap, bsnap] = await Promise.all([
-          getDocs(query(collection(db, 'projects'), orderBy('createdAt', 'desc'))),
-          getDocs(query(collection(db, 'posts'), orderBy('createdAt', 'desc'))),
-        ]);
-        setProjects(psnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setPosts(bsnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      } catch {}
-      setDataLoading(false);
-    })();
-  }, [user]);
+  // Loads everything (no orderBy → documents without a date still show). Shows the real error instead of a blank list.
+  const load = useCallback(async () => {
+    setDataLoading(true); setLoadError('');
+    const [pr, po] = await Promise.all([fetchList('projects'), fetchList('posts')]);
+    setProjects(pr.items); setPosts(po.items);
+    const err = pr.error || po.error;
+    if (err) setLoadError(err === 'firebase-not-configured' ? 'Firebase is not configured: check the NEXT_PUBLIC_FIREBASE_* values in your environment.' : explainFirebaseError({ code: err, message: err }));
+    setDataLoading(false);
+  }, []);
+  useEffect(() => { if (user) load(); }, [user, load]);
 
   const deleteItem = async (col, id, setter, list) => {
     if (!confirm('Delete this item?')) return;
@@ -46,7 +42,7 @@ export default function Admin() {
       const { doc, deleteDoc } = await import('firebase/firestore');
       await deleteDoc(doc(db, col, id));
       setter(list.filter((i) => i.id !== id));
-    } catch { alert('Delete failed.'); }
+    } catch (e) { alert(explainFirebaseError(e)); }
   };
 
   const toggleFeatured = async (project) => {
@@ -55,7 +51,7 @@ export default function Admin() {
       const { doc, updateDoc } = await import('firebase/firestore');
       await updateDoc(doc(db, 'projects', project.id), { featured: !project.featured });
       setProjects(projects.map((p) => p.id === project.id ? { ...p, featured: !p.featured } : p));
-    } catch {}
+    } catch (e) { alert(explainFirebaseError(e)); }
   };
 
   const logout = async () => {
@@ -73,7 +69,7 @@ export default function Admin() {
       <Head><title>Admin | stackaura.cc</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
         {/* Top bar */}
-        <div className="px-6 py-4 flex items-center justify-between" style={{ background: '#F0EFF2', borderBottom: '1px solid #1A2236' }}>
+        <div className="px-6 py-4 flex items-center justify-between" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#DB333D,#c2282f)' }}>
               <span className="text-white font-bold text-xs" style={{ fontFamily: 'Syne,sans-serif' }}>S</span>
@@ -81,6 +77,8 @@ export default function Admin() {
             <span className="font-semibold text-sm" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>Admin Panel</span>
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/admin/health" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>System check</Link>
+            <Link href="/admin/ai" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>AI usage</Link>
             <Link href="/admin/assistant" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>AI Assistant</Link>
             <Link href="/admin/tags" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>Tags &amp; Technologies</Link>
             <Link href="/" className="text-xs" style={{ color: '#6B7280', fontFamily: 'IBM Plex Sans,sans-serif' }}>View Site</Link>
@@ -91,13 +89,21 @@ export default function Admin() {
         </div>
 
         <div className="max-w-6xl mx-auto px-6 py-10">
+          {loadError && (
+            <div className="mb-6 p-4 rounded-xl flex items-start gap-3" style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#7F1D1D' }}>
+              <AlertTriangle size={20} className="flex-shrink-0 mt-0.5" />
+              <div className="flex-1" style={{ whiteSpace: 'pre-line', fontSize: '0.98rem' }}>{loadError}</div>
+              <button onClick={load} className="btn-ghost" style={{ padding: '6px 14px', fontSize: '0.95rem' }}><RefreshCw size={15} /> Retry</button>
+            </div>
+          )}
+
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             {[
               { label: 'Projects', value: projects.length, icon: <Briefcase size={16} />, color: '#DB333D' },
               { label: 'Featured', value: projects.filter((p) => p.featured).length, icon: <Star size={16} />, color: '#F59E0B' },
               { label: 'Blog Posts', value: posts.length, icon: <FileText size={16} />, color: '#8B5CF6' },
-              { label: 'Published', value: posts.length, icon: <Eye size={16} />, color: '#10B981' },
+              { label: 'Posts in Arabic', value: posts.filter((p) => p.title_ar).length, icon: <Eye size={16} />, color: '#10B981' },
             ].map((s) => (
               <div key={s.label} className="card p-5">
                 <div className="flex items-center gap-2 mb-2">
@@ -125,8 +131,8 @@ export default function Admin() {
 
           {/* Projects table */}
           {tab === 'projects' && (
-            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #1A2236' }}>
-              <div className="flex items-center justify-between px-6 py-4" style={{ background: '#F0EFF2', borderBottom: '1px solid #1A2236' }}>
+            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #DDE1EA' }}>
+              <div className="flex items-center justify-between px-6 py-4" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
                 <h2 className="font-bold" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>Projects</h2>
                 <Link href="/admin/project-editor" className="flex items-center gap-1.5 btn-primary text-xs px-4 py-2">
                   <PlusCircle size={13} /> New Project
@@ -144,8 +150,8 @@ export default function Admin() {
               ) : (
                 <div style={{ background: '#FFFFFF' }}>
                   {projects.map((p) => (
-                    <div key={p.id} className="flex items-center gap-4 px-6 py-4" style={{ borderBottom: '1px solid #0D1220' }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = '#0A0F1A'}
+                    <div key={p.id} className="flex items-center gap-4 px-6 py-4" style={{ borderBottom: '1px solid #E5E7EE' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = '#F7F8FB'}
                       onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                       {p.images?.[0] && (
                         <img src={p.images[0].src || p.images[0]} alt={p.title} className="w-12 h-8 rounded-lg object-cover flex-shrink-0"
@@ -186,8 +192,8 @@ export default function Admin() {
 
           {/* Blog posts table */}
           {tab === 'posts' && (
-            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #1A2236' }}>
-              <div className="flex items-center justify-between px-6 py-4" style={{ background: '#F0EFF2', borderBottom: '1px solid #1A2236' }}>
+            <div className="rounded-2xl overflow-hidden" style={{ border: '1px solid #DDE1EA' }}>
+              <div className="flex items-center justify-between px-6 py-4" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
                 <h2 className="font-bold" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>Blog Posts</h2>
                 <Link href="/admin/editor" className="flex items-center gap-1.5 btn-primary text-xs px-4 py-2">
                   <PlusCircle size={13} /> New Post
@@ -205,8 +211,8 @@ export default function Admin() {
               ) : (
                 <div style={{ background: '#FFFFFF' }}>
                   {posts.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid #0D1220' }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = '#0A0F1A'}
+                    <div key={p.id} className="flex items-center justify-between px-6 py-4" style={{ borderBottom: '1px solid #E5E7EE' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = '#F7F8FB'}
                       onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium text-sm truncate" style={{ color: '#000129', fontFamily: 'Syne,sans-serif' }}>{p.title}</div>

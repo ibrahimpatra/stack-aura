@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { SITE } from '../../lib/seo';
+import { jsonLd } from '../../lib/safeUrl';
 
 // Canonical + hreflang (English / Arabic) are built automatically from the current URL, so every page gets them right.
 export default function SEOHead({ title, description, keywords, ogImage, structuredData }) {
@@ -40,12 +41,12 @@ export default function SEOHead({ title, description, keywords, ogImage, structu
       <meta property="og:url" content={canonical} />
 
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:site" content={SITE.twitter} />
+      {SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={desc} />
       <meta name="twitter:image" content={img} />
 
-      {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />}
+      {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />}
     </Head>
   );
 }

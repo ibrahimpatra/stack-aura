@@ -1,10 +1,22 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Website images: public to read (served at https://www.stackaura.cc/media/<name>), only the admin can upload.
+
+    // STEP 1 (required): the same admin email as in firestore.rules, in lowercase.
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email != null
+          && request.auth.token.email.lower() == 'admin@example.com';
+    }
+
+    // Website images: public to read (served at https://www.stackaura.cc/media/<name>).
+    // Only the admin can upload (PNG, JPEG, WebP, GIF, AVIF up to 5 MB; no SVG) or delete.
     match /media/{file} {
       allow read: if true;
-      allow write: if request.auth != null && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+      allow create, update: if isAdmin()
+                            && request.resource.size < 5 * 1024 * 1024
+                            && request.resource.contentType in ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif'];
+      allow delete: if isAdmin();
     }
   }
 }

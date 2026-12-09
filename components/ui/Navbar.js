@@ -54,8 +54,8 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{ background: scrolled ? 'rgba(0,1,41,0.96)' : 'rgba(0,1,41,0.82)', backdropFilter: 'blur(14px)', borderBottom: `1px solid ${scrolled ? '#2A2F57' : 'transparent'}`, borderTop: '4px solid #DB333D' }}>
-      <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
-        <div onClick={logoClick} className="cursor-pointer" role="link" aria-label="stackaura.cc"><Logo dark /></div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+        <div onClick={logoClick} className="cursor-pointer" role="link" aria-label="stackaura.cc"><Logo dark fluid /></div>
 
         <div className="hidden xl:flex items-center gap-1">
           {NAV.map((item) => (
@@ -87,9 +87,18 @@ export default function Navbar() {
           <Link href="/contact" className="btn-primary" style={{ padding: '11px 22px', fontSize: '1rem' }}>{t('nav.quote')}</Link>
         </div>
 
-        <button className="xl:hidden p-2 text-white" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t('nav.close') : t('nav.menu')}>
-          {menuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        {/* Mobile / tablet: language button stays visible in the top bar */}
+        <div className="xl:hidden flex items-center gap-2">
+          <Link href={router.asPath} locale={otherLocale} hrefLang={otherLocale} scroll={false}
+            className="flex items-center gap-1.5"
+            style={{ color: '#F3F4FA', border: '2px solid #5B6290', borderRadius: 4, padding: '6px 9px', fontWeight: 700, fontSize: '0.92rem', lineHeight: 1.2 }}
+            aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>
+            <Languages size={17} /> {isAr ? 'EN' : 'عربي'}
+          </Link>
+          <button className="p-1.5 sm:p-2 text-white" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t('nav.close') : t('nav.menu')}>
+            {menuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
       </div>
 
       {menuOpen && (

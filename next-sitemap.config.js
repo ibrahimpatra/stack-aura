@@ -7,6 +7,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.stackaura.cc';
 module.exports = {
   siteUrl: SITE_URL,
   generateRobotsTxt: true,
+  generateIndexSitemap: false, // one flat sitemap.xml: simpler and more reliable for Google than an index
   changefreq: 'weekly',
   priority: 0.7,
   exclude: ['/admin', '/admin/*', '/ar/admin', '/ar/admin/*', '/login', '/ar/login', '/server-sitemap.xml', '/ar/server-sitemap.xml', '/api/*'],

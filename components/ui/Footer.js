@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { Github, Twitter, Linkedin, Mail, MessageCircle, MapPin } from 'lucide-react';
-import { SITE, SERVICES } from '../../lib/seo';
+import { Github, Twitter, Linkedin, Instagram, Youtube, Mail, MessageCircle, MapPin } from 'lucide-react';
+import { SITE, SERVICES, SOCIAL } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import Logo from './Logo';
 
@@ -27,8 +27,15 @@ export default function Footer() {
               <span className="flex items-center gap-2" style={{ color: '#FFFFFF' }}><MapPin size={17} style={{ color: '#DB333D' }} /> {t('contact.location')}</span>
             </div>
             <div className="flex gap-3">
-              {[{ icon: <Github size={20} />, href: '#', label: 'GitHub' }, { icon: <Twitter size={20} />, href: '#', label: 'Twitter' }, { icon: <Linkedin size={20} />, href: '#', label: 'LinkedIn' }, { icon: <MessageCircle size={20} />, href: `https://wa.me/${SITE.whatsapp}`, label: 'WhatsApp' }].map((s) => (
-                <a key={s.label} href={s.href} aria-label={s.label} className="w-11 h-11 rounded-lg flex items-center justify-center transition-all" style={{ background: 'rgba(255,255,255,0.08)', color: '#B4BAD6' }}
+              {[
+                { icon: <Instagram size={20} />, href: SOCIAL.instagram, label: 'Instagram' },
+                { icon: <Linkedin size={20} />, href: SOCIAL.linkedin, label: 'LinkedIn' },
+                { icon: <Twitter size={20} />, href: SOCIAL.twitter, label: 'X (Twitter)' },
+                { icon: <Github size={20} />, href: SOCIAL.github, label: 'GitHub' },
+                { icon: <Youtube size={20} />, href: SOCIAL.youtube, label: 'YouTube' },
+                { icon: <MessageCircle size={20} />, href: `https://wa.me/${SITE.whatsapp}`, label: 'WhatsApp' },
+              ].filter((x) => x.href).map((s) => (
+                <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noopener noreferrer me" className="w-11 h-11 rounded-lg flex items-center justify-center transition-all" style={{ background: 'rgba(255,255,255,0.08)', color: '#B4BAD6' }}
                   onMouseEnter={(e) => { e.currentTarget.style.background = '#DB333D'; e.currentTarget.style.color = '#FFFFFF'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.08)'; e.currentTarget.style.color = '#B4BAD6'; }}>{s.icon}</a>
               ))}

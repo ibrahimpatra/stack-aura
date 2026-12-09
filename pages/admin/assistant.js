@@ -21,8 +21,9 @@ export default function AssistantAdmin() {
 
   const load = useCallback(async () => {
     const { db } = await import('../../lib/firebase');
-    const { collection, getDocs, query, orderBy, limit } = await import('firebase/firestore');
-    const grab = async (name, ord = true) => (await getDocs(ord ? query(collection(db, name), orderBy('createdAt', 'desc'), limit(150)) : collection(db, name))).docs.map((d) => ({ id: d.id, ...d.data() }));
+    const { toMs } = await import('../../lib/serverData');
+    const { collection, getDocs, limit, query } = await import('firebase/firestore');
+    const grab = async (name) => (await getDocs(query(collection(db, name), limit(300)))).docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => toMs(y.createdAt) - toMs(x.createdAt));
     setLeads(await grab('leads')); setLogs((await grab('chatLogs')).filter((l) => l.unsure && !l.resolved)); setKnow(await grab('knowledge'));
   }, []);
   useEffect(() => { if (user) load().catch(() => {}); }, [user, load]);

@@ -21,25 +21,35 @@ export default function ChatWidget() {
     if (!q || busy) return;
     const next = [...msgs, { role: 'user', content: q }];
     setMsgs(next); setInput(''); setBusy(true);
+    let failKey = 'chat.error';
     try {
-      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })), locale }) });
-      const d = await r.json();
-      if (!r.ok || !d.reply) throw new Error('x');
+      // failed answers (error: true) are not part of the conversation, so they are not sent back to the model
+      const history = next.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, locale }) });
+      let d = {};
+      try { d = await r.json(); } catch {}
+      if (!r.ok || !d.reply) {
+        if (d.error === 'timeout' || r.status === 504) failKey = 'chat.timeout';
+        else if (r.status === 429 && d.error === 'rate_limited') failKey = 'chat.rateLimited';
+        throw new Error(d.error || 'x');
+      }
       setMsgs((m) => [...m, { role: 'assistant', content: d.reply, unsure: d.unsure }]);
       if (d.unsure) setLead((l) => ({ ...l, show: true }));
     } catch {
-      setMsgs((m) => [...m, { role: 'assistant', content: t('chat.error'), error: true }]);
+      setMsgs((m) => [...m, { role: 'assistant', content: t(failKey), error: true }]);
     }
     setBusy(false);
   };
 
   const sendLead = async (e) => {
     e.preventDefault();
+    if (lead.sending) return;
+    setLead((l) => ({ ...l, sending: true, err: false }));
     try {
       const r = await fetch('/api/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: lead.name, phone: lead.phone, locale, page: window.location.pathname, message: msgs.filter((m) => m.role === 'user').slice(-1)[0]?.content || '' }) });
-      if (!r.ok) throw new Error('x');
-      setLead((l) => ({ ...l, done: true, err: false }));
-    } catch { setLead((l) => ({ ...l, err: true })); }
+      if (!r.ok) throw new Error(r.status === 400 ? 'invalid' : 'x');
+      setLead((l) => ({ ...l, done: true, sending: false, err: false }));
+    } catch (er) { setLead((l) => ({ ...l, sending: false, err: er.message === 'invalid' ? 'invalid' : true })); }
   };
 
   const all = msgs.length ? msgs : [{ role: 'assistant', content: t('chat.welcome') }];
@@ -47,7 +57,7 @@ export default function ChatWidget() {
   return (
     <>
       {open && (
-        <div role="dialog" aria-label={t('chat.title')} className="fixed flex flex-col"
+        <div role="dialog" aria-label={t('chat.title')} onKeyDown={(e) => e.key === 'Escape' && setOpen(false)} className="fixed flex flex-col"
           style={{ zIndex: 90, insetInlineEnd: 16, bottom: 92, width: 'min(390px, calc(100vw - 32px))', height: 'min(580px, calc(100vh - 130px))', background: '#000129', border: '2px solid #2A2F57', borderRadius: 8, boxShadow: '8px 8px 0 #DB333D', overflow: 'hidden' }}>
           <div className="flex items-center gap-3 px-4 py-3" style={{ background: '#DB333D', color: '#fff' }}>
             <span className="flex items-center justify-center" style={{ width: 40, height: 40, background: '#00001A', borderRadius: 4 }}><Bot size={22} /></span>
@@ -81,8 +91,8 @@ export default function ChatWidget() {
                   <div className="font-bold flex items-center gap-2" style={{ color: '#000129' }}><Phone size={17} style={{ color: '#DB333D' }} /> {t('chat.leadTitle')}</div>
                   <input required minLength={2} className="input" style={{ padding: '10px 12px', fontSize: '1rem' }} placeholder={t('chat.leadName')} value={lead.name} onChange={(e) => setLead({ ...lead, name: e.target.value })} />
                   <input required dir="ltr" inputMode="tel" className="input" style={{ padding: '10px 12px', fontSize: '1rem' }} placeholder={t('chat.leadPhone')} value={lead.phone} onChange={(e) => setLead({ ...lead, phone: e.target.value })} />
-                  {lead.err && <p style={{ color: '#B91C1C', fontSize: '0.92rem' }}>{t('chat.error')}</p>}
-                  <button className="btn-primary w-full" style={{ padding: '10px 16px', fontSize: '1rem' }}>{t('chat.leadSend')}</button>
+                  {lead.err && <p style={{ color: '#B91C1C', fontSize: '0.92rem' }}>{t(lead.err === 'invalid' ? 'chat.leadInvalid' : 'chat.error')}</p>}
+                  <button disabled={lead.sending} className="btn-primary w-full" style={{ padding: '10px 16px', fontSize: '1rem', opacity: lead.sending ? 0.6 : 1 }}>{t('chat.leadSend')}</button>
                 </>)}
               </form>
             )}

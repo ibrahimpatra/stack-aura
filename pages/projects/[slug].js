@@ -17,12 +17,12 @@ function formatDate(ts, locale = 'en') {
   return d.toLocaleDateString(locale === 'ar' ? 'ar-KW' : 'en-US', { year: 'numeric', month: 'long' });
 }
 
-export default function ProjectPage({ project }) {
+export default function ProjectPage({ project: rawProject }) {
   useScrollReveal();
   const { t, locale } = useT();
   const isAr = locale === 'ar';
 
-  if (!project) return (
+  if (!rawProject) return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div className="text-center">
         <p className="text-xl mb-4" style={{ fontFamily: 'Syne,sans-serif', color: 'var(--ink)' }}>{isAr ? 'المشروع غير موجود' : 'Project not found'}</p>
@@ -31,7 +31,7 @@ export default function ProjectPage({ project }) {
     </div>
   );
 
-  project = { ...project, title: loc(project, 'title', locale) || project.title, excerpt: loc(project, 'excerpt', locale) || project.excerpt, description: loc(project, 'description', locale) || project.description };
+  const project = { ...rawProject, title: loc(rawProject, 'title', locale) || rawProject.title, excerpt: loc(rawProject, 'excerpt', locale) || rawProject.excerpt, description: loc(rawProject, 'description', locale) || rawProject.description };
 
   const seo = pageSEO({
     title: `${project.title}${project.client ? ` — ${project.client}` : ''} | stackaura.cc`,
@@ -202,33 +202,38 @@ export default function ProjectPage({ project }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   const { slug } = params;
+  const { cleanHtml } = await import('../../lib/safe');
+  const { safeUrl } = await import('../../lib/safeUrl');
+  const { publicCache, failed } = await import('../../lib/cache');
   try {
     const { db } = await import('../../lib/firebase');
-    if (!db) return { props: { project: null } };
-    const { collection, getDocs, query, where } = await import('firebase/firestore');
-    const q = query(collection(db, 'projects'), where('slug', '==', slug));
-    const snap = await getDocs(q);
-    if (snap.empty) return { props: { project: null } };
-    const d = snap.docs[0];
+    if (!db) { failed(res); return { props: { project: null } }; }   // temporary problem → Google retries later
+    const { collection, getDocs, getDoc, doc, query, where, limit } = await import('firebase/firestore');
+    let d = null;
+    const snap = await getDocs(query(collection(db, 'projects'), where('slug', '==', slug), limit(1)));
+    if (!snap.empty) d = snap.docs[0];
+    else { const byId = await getDoc(doc(db, 'projects', slug)); if (byId.exists()) d = byId; }   // entries saved without a slug use their id
+    if (!d) return { notFound: true };                                                              // really missing → real 404
     const data = d.data();
     const project = {
       id: d.id,
-      title: data.title || '',
+      title: data.title || '', title_ar: data.title_ar || '',
       slug: data.slug || slug,
       client: data.client || '',
-      excerpt: data.excerpt || '',
-      description: data.description || '',
+      excerpt: data.excerpt || '', excerpt_ar: data.excerpt_ar || '',
+      description: cleanHtml(data.description || ''), description_ar: cleanHtml(data.description_ar || ''),
       images: data.images || [],
       tags: data.tags || [],
       features: data.features || [],
       results: data.results || [],
-      liveUrl: data.liveUrl || '',
-      githubUrl: data.githubUrl || '',
+      liveUrl: safeUrl(data.liveUrl),
+      githubUrl: safeUrl(data.githubUrl),
       featured: data.featured || false,
       date: data.createdAt?.toDate?.()?.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) || '',
     };
+    publicCache(res, { s: 60, swr: 600 });
     return { props: { project } };
-  } catch { return { props: { project: null } }; }
+  } catch (e) { console.error('[project page]', e?.code || e?.message); failed(res); return { props: { project: null } }; }
 }

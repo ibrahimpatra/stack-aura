@@ -2,26 +2,52 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Public website content: everyone can read, only the logged-in admin can write.
-    match /{col}/{id} {
-      allow read: if col in ['projects', 'posts', 'taxonomy', 'serviceTech', 'media', 'knowledge'];
-      allow write: if request.auth != null;
+    // ───────────────────────────────────────────────────────────────────────────
+    // STEP 1 (required): write YOUR admin login email here, in lowercase.
+    // It must be the same address as NEXT_PUBLIC_ADMIN_EMAIL. Until you change it, nobody can write.
+    // ───────────────────────────────────────────────────────────────────────────
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email != null
+          && request.auth.token.email.lower() == 'admin@example.com';
     }
 
-    // Leads from the chat widget: anyone can SUBMIT one (with limits), only the admin can read/manage them.
+    // 1) Only the admin account can read and write everything.
+    //    (Also: Firebase Console → Authentication → Settings → User actions → turn OFF "Enable create (sign-up)".)
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // 2) The public website may READ these collections (the server renders pages with them). Nobody else can write.
+    match /projects/{id}    { allow read: if true; }
+    match /posts/{id}       { allow read: if true; }
+    match /taxonomy/{id}    { allow read: if true; }
+    match /serviceTech/{id} { allow read: if true; }
+    match /media/{id}       { allow read: if true; }
+    match /knowledge/{id}   { allow read: if true; }
+
+    // 3) Visitors may only SUBMIT a lead from the chat widget, with strict limits. Only the admin can read or change them.
     match /leads/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'message', 'locale', 'page', 'createdAt'])
-                    && request.resource.data.name is string && request.resource.data.name.size() < 100
-                    && request.resource.data.phone is string && request.resource.data.phone.size() < 30;
-      allow read, update, delete: if request.auth != null;
+      allow create: if request.resource.data.keys().hasAll(['name', 'phone', 'createdAt'])
+                    && request.resource.data.keys().hasOnly(['name', 'phone', 'message', 'locale', 'page', 'createdAt'])
+                    && request.resource.data.name is string  && request.resource.data.name.size() >= 2  && request.resource.data.name.size() <= 80
+                    && request.resource.data.phone is string && request.resource.data.phone.size() >= 6 && request.resource.data.phone.size() <= 25
+                    && (!('message' in request.resource.data) || (request.resource.data.message is string && request.resource.data.message.size() <= 600))
+                    && (!('locale' in request.resource.data)  || request.resource.data.locale in ['en', 'ar'])
+                    && (!('page' in request.resource.data)    || (request.resource.data.page is string && request.resource.data.page.size() <= 120))
+                    && request.resource.data.createdAt == request.time;
     }
 
-    // Chat history (used to find questions the assistant could not answer): server writes, admin reads.
+    // 4) The server records chat questions that the assistant was unsure about, so you can teach it. Only the admin can read them.
     match /chatLogs/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['q', 'a', 'unsure', 'locale', 'resolved', 'createdAt'])
-                    && request.resource.data.q is string && request.resource.data.q.size() < 700
-                    && request.resource.data.a is string && request.resource.data.a.size() < 2500;
-      allow read, update, delete: if request.auth != null;
+      allow create: if request.resource.data.keys().hasAll(['q', 'a', 'unsure', 'locale', 'resolved', 'createdAt'])
+                    && request.resource.data.keys().hasOnly(['q', 'a', 'unsure', 'locale', 'resolved', 'createdAt'])
+                    && request.resource.data.q is string && request.resource.data.q.size() <= 500
+                    && request.resource.data.a is string && request.resource.data.a.size() <= 2000
+                    && request.resource.data.unsure is bool
+                    && request.resource.data.locale in ['en', 'ar']
+                    && request.resource.data.resolved == false
+                    && request.resource.data.createdAt == request.time;
     }
   }
 }

@@ -117,8 +117,10 @@ export default function ServicePage({ slug, technologies = [] }) {
   );
 }
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   if (!SERVICES.some((s) => s.slug === params.slug)) return { notFound: true };
+  const { publicCache } = await import('../../lib/cache');
+  publicCache(res, { s: 300, swr: 3600 });
   let technologies = [];
   try { const { getServiceTech } = await import('../../lib/taxonomy'); technologies = await getServiceTech(params.slug); } catch {}
   return { props: { slug: params.slug, technologies } };

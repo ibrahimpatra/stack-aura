@@ -44,4 +44,8 @@ export default function Contact() {
   );
 }
 
-export async function getServerSideProps() { return { props: {} }; }
+export async function getServerSideProps({ res }) {
+  const { publicCache } = await import('../lib/cache');
+  publicCache(res, { s: 3600, swr: 86400 }); // no data here: let the CDN keep it
+  return { props: {} };
+}
