@@ -30,8 +30,8 @@ export default function SEOHead({ title, description, keywords, ogImage, structu
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={SITE.name} />
-      <meta property="og:locale" content={locale === 'ar' ? 'ar_AR' : 'en_US'} />
-      <meta property="og:locale:alternate" content={locale === 'ar' ? 'en_US' : 'ar_AR'} />
+      <meta property="og:locale" content={locale === 'ar' ? 'ar_KW' : 'en_US'} />
+      <meta property="og:locale:alternate" content={locale === 'ar' ? 'en_US' : 'ar_KW'} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={desc} />
       <meta property="og:image" content={img} />
