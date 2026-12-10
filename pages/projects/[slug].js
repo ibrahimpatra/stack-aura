@@ -206,7 +206,7 @@ export async function getServerSideProps({ params, res }) {
   const { slug } = params;
   const { cleanHtml } = await import('../../lib/safe');
   const { safeUrl } = await import('../../lib/safeUrl');
-  const { publicCache, failed } = await import('../../lib/cache');
+  const { publicCache, failed, plain } = await import('../../lib/cache');
   try {
     const { db } = await import('../../lib/firebase');
     if (!db) { failed(res); return { props: { project: null } }; }   // temporary problem → Google retries later
@@ -234,6 +234,6 @@ export async function getServerSideProps({ params, res }) {
       date: data.createdAt?.toDate?.()?.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) || '',
     };
     publicCache(res, { s: 60, swr: 600 });
-    return { props: { project } };
-  } catch (e) { console.error('[project page]', e?.code || e?.message); failed(res); return { props: { project: null } }; }
+    return { props: { project: plain(project) } };
+  } catch (e) { console.error('[project page]', slug, e?.code, e?.message, String(e?.stack || '').split('\n').slice(0, 3).join(' | ')); failed(res); return { props: { project: null } }; }
 }
