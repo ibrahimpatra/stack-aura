@@ -80,9 +80,9 @@ export default function Projects({ projects, projectClients }) {
 export async function getServerSideProps({ res }) {
   const { fetchList } = await import('../../lib/serverData');
   const { safeUrl } = await import('../../lib/safeUrl');
-  const { publicCache, failed } = await import('../../lib/cache');
+  const { publicCache, degraded } = await import('../../lib/cache');
   const { items, error } = await fetchList('projects');
-  if (error) failed(res); else publicCache(res, { s: 60, swr: 600 });
+  if (error) degraded(res); else publicCache(res, { s: 60, swr: 600 });
   const projects = items.map((x) => ({ id: x.id, title: x.title || '', title_ar: x.title_ar || '', slug: x.slug || x.id, client: x.client || '', excerpt: x.excerpt || '', excerpt_ar: x.excerpt_ar || '', description: x.description || '', description_ar: x.description_ar || '', images: x.images || [], tags: x.tags || [], liveUrl: safeUrl(x.liveUrl) }));
   return { props: { projects, projectClients: projects.map((p) => p.client).filter(Boolean) } };
 }

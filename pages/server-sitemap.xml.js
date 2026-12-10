@@ -61,14 +61,13 @@ export async function getServerSideProps({ res }) {
   } catch { loadFailed = true; }
 
   // Firestore unavailable: answer 503 and do NOT cache, so Google keeps its last good copy instead of a home-only sitemap
-  if (loadFailed) { res.statusCode = 503; res.setHeader('Retry-After', '300'); res.setHeader('Cache-Control', 'no-store'); res.end('Temporarily unavailable'); return { props: {} }; }
 
   // never serve an empty sitemap (Google can reject those): fall back to the home pages
   if (!urls.length) urls.push(urlTag('', new Date().toISOString(), [], '1.0'));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', loadFailed ? 'public, s-maxage=5' : 'public, s-maxage=1800, stale-while-revalidate=86400'); // never a 5xx: static pages are in sitemap-0.xml anyway
   res.write(xml); res.end();
   return { props: {} };
 }

@@ -86,9 +86,9 @@ export default function Blog({ posts = [] }) {
 
 export async function getServerSideProps({ res }) {
   const { fetchList, iso } = await import('../lib/serverData');
-  const { publicCache, failed } = await import('../lib/cache');
+  const { publicCache, degraded } = await import('../lib/cache');
   const { items, error } = await fetchList('posts');
-  if (error) failed(res); else publicCache(res, { s: 60, swr: 600 });
+  if (error) degraded(res); else publicCache(res, { s: 60, swr: 600 });
   const posts = items.map((d) => ({ id: d.id, title: d.title || '', title_ar: d.title_ar || '', excerpt: d.excerpt || '', excerpt_ar: d.excerpt_ar || '', slug: d.slug || d.id, tag: d.tag || '', tags: d.tags || [], coverImage: d.coverImage || '', coverAlt: d.coverAlt || '', readTime: d.readTime || '', createdAt: iso(d.createdAt) }));
   return { props: { posts } };
 }
