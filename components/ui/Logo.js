@@ -17,6 +17,7 @@ export function Wordmark({ dark = false, size = '1.7rem' }) {
   return (
     <span style={{ fontFamily: 'Syne,sans-serif', fontWeight: 700, fontSize: size, color: dark ? '#FFFFFF' : '#000129', letterSpacing: '-0.01em', lineHeight: 1 }}>
       stackaura<span style={{ color: '#DB333D' }}>.cc</span>
+      <span className="hidden sm:inline" style={{ fontWeight: 600, opacity: 0.78 }}> Kuwait</span>
     </span>
   );
 }
