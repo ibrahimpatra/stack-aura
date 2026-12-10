@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { AuthProvider } from '../lib/AuthContext';
+import ErrorGuard from '../components/ui/ErrorGuard';
 import ChatWidget from '../components/ui/ChatWidget';
 import '../styles/globals.css';
 
@@ -16,10 +17,19 @@ export default function App({ Component, pageProps }) {
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   }, [locale]);
 
+  // a page-data request that fails during client-side navigation → load the page normally (full reload) instead of a crash
+  useEffect(() => {
+    const onErr = (err, url) => { if (!err?.cancelled && typeof url === 'string') window.location.href = url; };
+    router.events.on('routeChangeError', onErr);
+    return () => router.events.off('routeChangeError', onErr);
+  }, [router.events]);
+
   return (
-    <AuthProvider>
-      <Component {...pageProps} />
-      {!PRIVATE.test(router.pathname) && <ChatWidget />}
-    </AuthProvider>
+    <ErrorGuard resetKey={router.asPath}>
+      <AuthProvider>
+        <Component {...pageProps} />
+        {!PRIVATE.test(router.pathname) && <ChatWidget />}
+      </AuthProvider>
+    </ErrorGuard>
   );
 }
