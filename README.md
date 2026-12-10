@@ -9,7 +9,7 @@ npm install
 cp .env.local.example .env.local     # fill in Firebase keys, WhatsApp number, Gemini key
 npm run dev
 ```
-`npm run build` also generates `sitemap.xml` and `robots.txt` (next-sitemap).
+The sitemap is generated live by the site itself (no build step, nothing to run): `/sitemap.xml`.
 
 ## Languages (English + Arabic)
 - English at `/…`, Arabic at `/ar/…` — same domain, so both languages build the same SEO strength.
@@ -53,9 +53,8 @@ Uploads are auto-compressed to WebP, named from the alt text, cached for a year,
 
 ## Sitemaps (Google Search Console)
 Submit these two (as separate entries):
-- `https://www.stackaura.cc/sitemap.xml` — all static pages in both languages with hreflang (+ images that exist).
-- `https://www.stackaura.cc/server-sitemap.xml` — live: every project, blog post and image (never empty).
-`sitemap-0.xml` is just an identical copy kept so older submissions still work; remove it in Search Console if it shows an error.
+- `https://www.stackaura.cc/sitemap.xml` — ONE self-updating sitemap: all fixed pages + every project and blog post + their images, English and Arabic with hreflang. New content appears within ~30 min, and Google finds it through `robots.txt`.
+- `/sitemap-0.xml` and `/server-sitemap.xml` return the same sitemap, so older submissions keep working.
 If Search Console says “Couldn't fetch”: Sitemaps → ⋮ → Remove, submit again, then URL Inspection → paste the sitemap URL → “Test live URL” to see the real reason. Open `/robots.txt` and make sure there is no `Disallow: /`. The property must be a Domain property (or exactly the `www` URL-prefix one).
 Add the non-www domain as a redirect to `www` in Firebase Hosting.
 

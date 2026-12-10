@@ -60,7 +60,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 gap-3" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          <p style={{ color: '#9AA1C4', fontSize: '0.95rem' }}>© {year} stackaura.cc · {t('footer.rights')} · {t('footer.loc')}</p>
+          <p style={{ color: '#9AA1C4', fontSize: '0.95rem' }}>© {year} stackaura.cc Kuwait · {t('footer.rights')} · {t('footer.loc')}</p>
         </div>
       </div>
     </footer>
