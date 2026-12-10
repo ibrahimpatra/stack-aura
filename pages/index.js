@@ -60,12 +60,12 @@ export default function Home({ projects, posts, projectClients, technologies }) 
 export async function getServerSideProps({ res }) {
   const { fetchList, iso } = await import('../lib/serverData');
   const { safeUrl } = await import('../lib/safeUrl');
-  const { publicCache, failed } = await import('../lib/cache');
+  const { publicCache, degraded } = await import('../lib/cache');
   let technologies = [];
   try { const { getTaxonomy } = await import('../lib/taxonomy'); technologies = await getTaxonomy('technologies'); } catch {}
 
   const [pr, po] = await Promise.all([fetchList('projects', { max: 60 }), fetchList('posts', { max: 30 })]);
-  if (pr.error || po.error) failed(res); else publicCache(res, { s: 60, swr: 600 });
+  if (pr.error || po.error) degraded(res); else publicCache(res, { s: 60, swr: 600 });
 
   // featured projects first (by `order`), then newest. Works even if `featured`/`order`/`createdAt` are missing.
   const projects = [...pr.items]
