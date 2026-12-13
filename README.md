@@ -75,3 +75,8 @@ Fill `SOCIAL` in `lib/seo.js` with your real profile URLs. Empty ones are not sh
 2. Set `NEXT_PUBLIC_ADMIN_EMAIL`, `NEXT_PUBLIC_SITE_URL=https://www.stackaura.cc`, the Firebase keys and `GEMINI_API_KEY` (see `.env.local.example`). Optional: `GEMINI_MODEL` to force one model.
 3. Domain: pick ONE canonical host (www). The other host must do a single 301 to it. Submit `https://www.stackaura.cc/sitemap.xml` in Search Console.
 4. AI usage and available models: Admin -> AI.
+
+## Claude connector (write blogs & projects by chatting)
+1. Vercel → Environment Variables: `MCP_TOKEN` (random 24+ chars) and `FIREBASE_SERVICE_ACCOUNT` (Firebase Console → Project settings → Service accounts → Generate new private key; paste the JSON). Redeploy.
+2. claude.ai → Settings → Connectors → Add custom connector → `https://www.stackaura.cc/api/mcp/<MCP_TOKEN>`.
+3. Ask Claude: "write a blog about …". Tools: list/get/save posts and projects. Nothing can be deleted. Keep the token secret; change `MCP_TOKEN` to rotate it.
