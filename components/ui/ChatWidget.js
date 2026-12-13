@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, MessageCircle, Phone } from 'lucide-react';
+import { Bot, X, Send, Phone } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 import { SITE } from '../../lib/seo';
+import WhatsAppIcon from './WhatsAppIcon';
 
 // Floating AI assistant. Talks to /api/chat. Keeps the conversation for the visit (sessionStorage).
 export default function ChatWidget() {
@@ -25,7 +26,7 @@ export default function ChatWidget() {
     try {
       // failed answers (error: true) are not part of the conversation, so they are not sent back to the model
       const history = next.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
-      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, locale }) });
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history, locale, page: window.location.pathname }) });
       let d = {};
       try { d = await r.json(); } catch {}
       if (!r.ok || !d.reply) {
@@ -34,7 +35,8 @@ export default function ChatWidget() {
         throw new Error(d.error || 'x');
       }
       setMsgs((m) => [...m, { role: 'assistant', content: d.reply, unsure: d.unsure }]);
-      if (d.unsure) setLead((l) => ({ ...l, show: true }));
+      if (d.leadSaved) setLead((l) => ({ ...l, show: true, done: true }));
+      else if (d.unsure || next.filter((m) => m.role === 'user').length >= 2) setLead((l) => ({ ...l, show: true }));
     } catch {
       setMsgs((m) => [...m, { role: 'assistant', content: t(failKey), error: true }]);
     }
@@ -65,7 +67,7 @@ export default function ChatWidget() {
               <div className="font-bold" style={{ fontFamily: 'Syne,sans-serif', fontSize: '1.1rem', lineHeight: 1.2 }}>{t('chat.title')}</div>
               <div style={{ fontSize: '0.88rem', opacity: 0.9 }}>{t('chat.sub')}</div>
             </div>
-            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="p-2"><MessageCircle size={22} /></a>
+            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="p-2"><WhatsAppIcon size={22} /></a>
             <button onClick={() => setOpen(false)} aria-label={t('chat.close')} className="p-2"><X size={22} /></button>
           </div>
 
@@ -74,7 +76,7 @@ export default function ChatWidget() {
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div style={{ maxWidth: '86%', padding: '10px 14px', borderRadius: 6, whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: '1.02rem', background: m.role === 'user' ? '#DB333D' : '#14172E', color: m.role === 'user' ? '#fff' : '#E4E6F2', border: m.role === 'user' ? 'none' : '1px solid #2A2F57' }}>
                   {m.content}
-                  {m.error && <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 mt-2 font-bold" style={{ color: '#FF5A63' }}><MessageCircle size={16} /> {t('chat.whatsapp')}</a>}
+                  {m.error && <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 mt-2 font-bold" style={{ color: '#FF5A63' }}><WhatsAppIcon size={16} /> {t('chat.whatsapp')}</a>}
                 </div>
               </div>
             ))}

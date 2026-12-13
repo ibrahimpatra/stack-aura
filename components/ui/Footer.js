@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Github, Twitter, Linkedin, Instagram, Youtube, Mail, MessageCircle, MapPin } from 'lucide-react';
+import { Github, Twitter, Linkedin, Instagram, Youtube, Mail, MapPin } from 'lucide-react';
 import { SITE, SERVICES, SOCIAL } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import Logo from './Logo';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const LINK = { color: '#B4BAD6', fontSize: '1.05rem' };
 
@@ -23,7 +24,7 @@ export default function Footer() {
             <p className="leading-relaxed mb-5" style={{ color: '#B4BAD6', maxWidth: 400, fontSize: '1.05rem' }}>{t('footer.text')}</p>
             <div className="space-y-2 mb-6" style={{ fontSize: '1.05rem' }}>
               <a href={`mailto:${SITE.email}`} className="flex items-center gap-2" style={{ color: '#FFFFFF' }}><Mail size={17} style={{ color: '#DB333D' }} /> <span dir="ltr">{SITE.email}</span></a>
-              <a href={`https://wa.me/${SITE.whatsapp}`} className="flex items-center gap-2" style={{ color: '#FFFFFF' }}><MessageCircle size={17} style={{ color: '#DB333D' }} /> {t('contact.whatsapp')}: <span dir="ltr">+{SITE.whatsapp}</span></a>
+              <a href={`https://wa.me/${SITE.whatsapp}`} className="flex items-center gap-2" style={{ color: '#FFFFFF' }}><WhatsAppIcon size={17} style={{ color: '#DB333D' }} /> {t('contact.whatsapp')}: <span dir="ltr">+{SITE.whatsapp}</span></a>
               <span className="flex items-center gap-2" style={{ color: '#FFFFFF' }}><MapPin size={17} style={{ color: '#DB333D' }} /> {t('contact.location')}</span>
             </div>
             <div className="flex gap-3">
@@ -33,7 +34,7 @@ export default function Footer() {
                 { icon: <Twitter size={20} />, href: SOCIAL.twitter, label: 'X (Twitter)' },
                 { icon: <Github size={20} />, href: SOCIAL.github, label: 'GitHub' },
                 { icon: <Youtube size={20} />, href: SOCIAL.youtube, label: 'YouTube' },
-                { icon: <MessageCircle size={20} />, href: `https://wa.me/${SITE.whatsapp}`, label: 'WhatsApp' },
+                { icon: <WhatsAppIcon size={20} />, href: `https://wa.me/${SITE.whatsapp}`, label: 'WhatsApp' },
               ].filter((x) => x.href).map((s) => (
                 <a key={s.label} href={s.href} aria-label={s.label} target="_blank" rel="noopener noreferrer me" className="w-11 h-11 rounded-lg flex items-center justify-center transition-all" style={{ background: 'rgba(255,255,255,0.08)', color: '#B4BAD6' }}
                   onMouseEnter={(e) => { e.currentTarget.style.background = '#DB333D'; e.currentTarget.style.color = '#FFFFFF'; }}

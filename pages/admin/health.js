@@ -48,6 +48,18 @@ export default function Health() {
       add({ s: 'ok', t: 'Save to database', d: 'Writing and deleting works. Adding projects and posts will work.' });
     } catch (e) { add({ s: 'bad', t: 'Save to database', d: err(e), h: RULES_HINT }); }
 
+    // Cloudflare R2 uploads (preferred) through /api/upload, then served from your own domain
+    try {
+      const nm = `healthcheck-${Math.random().toString(36).slice(2, 8)}.png`;
+      const up = await adminFetch(`/api/upload?name=${nm}`, { method: 'POST', headers: { 'content-type': 'image/png' }, body: new Blob([PNG], { type: 'image/png' }) });
+      if (up.status === 501) add({ s: 'warn', t: 'Image uploads (Cloudflare R2)', d: 'R2 is not set up, so uploads use Firebase Storage.', h: 'In Vercel add R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, then redeploy.' });
+      else if (!up.ok) add({ s: 'bad', t: 'Image uploads (Cloudflare R2)', d: `Upload failed (status ${up.status}).`, h: 'Check the 4 R2_ variables in Vercel and that the API token has Object Read & Write on this bucket.' });
+      else {
+        const g = await fetch(`/media/${nm}`);
+        add(g.ok ? { s: 'ok', t: 'Image uploads (Cloudflare R2)', d: `Works. Pictures are served from ${SITE.url}/media/<name>. (A tiny test file ${nm} stays in the bucket; delete it any time.)` } : { s: 'bad', t: 'Image uploads (Cloudflare R2)', d: `Uploaded, but /media/${nm} returned ${g.status}.` });
+      }
+    } catch (e) { add({ s: 'bad', t: 'Image uploads (Cloudflare R2)', d: err(e) }); }
+
     // storage upload + own-domain image route
     if (!storage) add({ s: 'warn', t: 'Image storage', d: 'Firebase Storage is not available.', h: STORAGE_HINT });
     else {

@@ -2,10 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { waLink } from '../../lib/whatsapp';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Menu, X, ChevronDown, ChevronRight, MessageCircle, Languages } from 'lucide-react';
+import { Menu, X, ChevronDown, ChevronRight, Languages } from 'lucide-react';
 import { SERVICES, SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import Logo from './Logo';
+import WhatsAppIcon from './WhatsAppIcon';
 
 export default function Navbar() {
   const { t, locale, isAr } = useT();
@@ -119,7 +120,7 @@ export default function Navbar() {
             </div>
           ))}
           <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5">{t('nav.quote')}</a>
-          <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-4"><MessageCircle size={18} /> {t('nav.whatsapp')}</a>
+          <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-4"><WhatsAppIcon size={18} /> {t('nav.whatsapp')}</a>
           <LangSwitch block />
         </div>
       )}

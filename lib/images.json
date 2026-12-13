@@ -211,5 +211,41 @@
   "pages": [
    "/blog"
   ]
+ },
+ "hero-banner-6": {
+  "src": "/images/domain-hosting-business-email-kuwait.webp",
+  "width": 1200,
+  "height": 800,
+  "alt": "Domain, hosting and business email management in Kuwait",
+  "alt_ar": "إدارة الدومين والاستضافة والبريد الإلكتروني للشركات في الكويت",
+  "title": "Domains, hosting and business email in Kuwait",
+  "title_ar": "إدارة الدومين والاستضافة والبريد الإلكتروني للشركات في الكويت",
+  "pages": [
+   "/"
+  ]
+ },
+ "hero-banner-7": {
+  "src": "/images/custom-software-development-services.webp",
+  "width": 1200,
+  "height": 800,
+  "alt": "Custom software development for businesses in Kuwait",
+  "alt_ar": "برمجة أنظمة وتطبيقات مخصصة للشركات في الكويت",
+  "title": "Custom software development in Kuwait",
+  "title_ar": "برمجة أنظمة وتطبيقات مخصصة للشركات في الكويت",
+  "pages": [
+   "/"
+  ]
+ },
+ "hero-banner-8": {
+  "src": "/images/ui-ux-design-services-kuwait.webp",
+  "width": 1200,
+  "height": 800,
+  "alt": "UI/UX design services in Kuwait",
+  "alt_ar": "تصميم واجهات وتجربة مستخدم في الكويت",
+  "title": "UI/UX design services in Kuwait",
+  "title_ar": "تصميم واجهات وتجربة مستخدم في الكويت",
+  "pages": [
+   "/"
+  ]
  }
 }

@@ -5,6 +5,7 @@ import { staticKnowledge, dynamicKnowledge, SYSTEM_RULES } from '../../lib/knowl
 import { generate, explain } from '../../lib/gemini';
 import { clientIp } from '../../lib/clientIp';
 import { makeLimiter } from '../../lib/rateLimit';
+import { findPhone, findName, saveLead } from '../../lib/leads';
 
 export const config = { maxDuration: 30 }; // seconds (Vercel). The model deadline below stays safely under this.
 
@@ -34,6 +35,17 @@ export default async function handler(req, res) {
   while (contents.length && contents[0].role !== 'user') contents.shift();
   if (!contents.length || contents[contents.length - 1].role !== 'user') return res.status(400).json({ error: 'bad_request' });
 
+  // A phone number typed straight into the chat is saved as a lead (this is how most visitors leave it).
+  let leadSaved = false;
+  const lastText = contents[contents.length - 1].parts[0].text;
+  const typedPhone = findPhone(lastText);
+  if (typedPhone) {
+    const all = contents.filter((m) => m.role === 'user').map((m) => m.parts[0].text);
+    const name = all.map(findName).filter(Boolean).pop() || (locale === 'ar' ? 'زائر الشات' : 'Chat visitor');
+    const page = String(req.body?.page || '').slice(0, 120);
+    leadSaved = (await saveLead({ name, phone: typedPhone, message: all.slice(-3).join(' | '), locale, page })).ok;
+  }
+
   try {
     const knowledge = `${staticKnowledge()}${await dynamicKnowledge()}`;
     const system = `${SYSTEM_RULES}\nThe visitor's site language is: ${locale === 'ar' ? 'Arabic' : 'English'}.\n\nKNOWLEDGE:\n${knowledge}`;
@@ -45,7 +57,7 @@ export default async function handler(req, res) {
     if (!text) return res.status(502).json({ error: 'empty' });
 
     logChat({ q: contents[contents.length - 1].parts[0].text.slice(0, 500), a: text.slice(0, 2000), unsure, locale: locale === 'ar' ? 'ar' : 'en' });
-    return res.status(200).json({ reply: text, unsure });
+    return res.status(200).json({ reply: text, unsure, leadSaved });
   } catch (e) {
     console.error('[chat] failed:', e?.code || '', explain(e), JSON.stringify(e?.tried || []));
     const code = e?.code || 'failed';

@@ -7,9 +7,10 @@ import ContactSection from '../components/sections/ContactSection';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import { pageSEO, SITE } from '../lib/seo';
 import { useT } from '../lib/i18n';
-import { Clock, MessageCircle, Phone } from 'lucide-react';
+import { Clock, Phone } from 'lucide-react';
+import WhatsAppIcon from '../components/ui/WhatsAppIcon';
 
-const ICONS = [Clock, MessageCircle, Phone];
+const ICONS = [Clock, WhatsAppIcon, Phone];
 
 export default function Contact() {
   useScrollReveal();
