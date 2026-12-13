@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import { Send, Mail, MessageSquare, Globe, ArrowRight } from 'lucide-react';
+import { Send, Mail, Globe, ArrowRight } from 'lucide-react';
+import WhatsAppIcon from '../ui/WhatsAppIcon';
 import { SITE, SERVICES } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 
@@ -18,7 +19,7 @@ export default function ContactSection({ full = false }) {
 
   const items = [
     { icon: <Mail size={20} />, l: t('contact.email'), v: SITE.email, href: `mailto:${SITE.email}`, ltr: true },
-    { icon: <MessageSquare size={20} />, l: t('contact.whatsapp'), v: `+${SITE.whatsapp}`, href: `https://wa.me/${SITE.whatsapp}`, ltr: true },
+    { icon: <WhatsAppIcon size={20} />, l: t('contact.whatsapp'), v: `+${SITE.whatsapp}`, href: `https://wa.me/${SITE.whatsapp}`, ltr: true },
     { icon: <Globe size={20} />, l: t('contact.basedIn'), v: t('contact.location') },
   ];
 

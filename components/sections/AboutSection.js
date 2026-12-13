@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { CheckCircle2, ArrowRight, MessageCircle } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
 import SiteImage from '../ui/SiteImage';
 import { SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
+import WhatsAppIcon from '../ui/WhatsAppIcon';
 
 // LIGHT section — gives the page breathing room between the dark ones.
 export default function AboutSection() {
@@ -26,7 +27,7 @@ export default function AboutSection() {
           </ul>
           <div className="flex flex-wrap gap-4">
             <Link href="/about" className="btn-primary">{t('common.moreAbout')} <ArrowRight size={20} className="flip-rtl" /></Link>
-            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
+            <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><WhatsAppIcon size={20} /> {t('common.whatsappUs')}</a>
           </div>
         </div>
 

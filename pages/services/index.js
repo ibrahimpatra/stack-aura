@@ -9,7 +9,8 @@ import ServiceIcon from '../../components/ui/ServiceIcon';
 import { useScrollReveal } from '../../lib/useScrollReveal';
 import { pageSEO, SERVICES, SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
-import { CheckCircle2, ArrowRight, MessageCircle } from 'lucide-react';
+import { CheckCircle2, ArrowRight } from 'lucide-react';
+import WhatsAppIcon from '../../components/ui/WhatsAppIcon';
 
 export default function ServicesPage() {
   useScrollReveal();
@@ -52,7 +53,7 @@ export default function ServicesPage() {
             <p className="mb-8" style={{ color: 'var(--body)', fontSize: '1.25rem' }}>{t('services.helpText')}</p>
             <div className="flex flex-wrap gap-4 justify-center">
               <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('services.getFree')} <ArrowRight size={20} className="flip-rtl" /></a>
-              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
+              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><WhatsAppIcon size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>
         </section>

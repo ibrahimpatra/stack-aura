@@ -9,7 +9,8 @@ import ServiceIcon from '../../components/ui/ServiceIcon';
 import { useScrollReveal } from '../../lib/useScrollReveal';
 import { pageSEO, SERVICES, SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
-import { CheckCircle2, ArrowRight, ChevronRight, MessageCircle } from 'lucide-react';
+import { CheckCircle2, ArrowRight, ChevronRight } from 'lucide-react';
+import WhatsAppIcon from '../../components/ui/WhatsAppIcon';
 
 export default function ServicePage({ slug, technologies = [] }) {
   useScrollReveal();
@@ -44,7 +45,7 @@ export default function ServicePage({ slug, technologies = [] }) {
             <p className="mb-8 reveal delay-2" style={{ color: 'var(--body)', fontSize: '1.3rem', lineHeight: 1.65, maxWidth: 720 }}>{g('sub')}</p>
             <div className="flex flex-wrap gap-4 reveal delay-3">
               <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
-              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
+              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><WhatsAppIcon size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>
         </section>
@@ -98,7 +99,7 @@ export default function ServicePage({ slug, technologies = [] }) {
                 <h3 className="font-extrabold mb-2" style={{ fontFamily: 'Syne,sans-serif', color: '#fff', fontSize: '1.4rem' }}>{t('services.readyTitle')}</h3>
                 <p className="mb-5" style={{ color: '#C3C7DB', fontSize: '1.05rem' }}>{t('services.readyText')}</p>
                 <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary w-full mb-3">{t('common.quote')}</a>
-                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full" style={{ color: '#fff', borderColor: '#5B6290' }}><MessageCircle size={18} /> {t('common.whatsappUs')}</a>
+                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full" style={{ color: '#fff', borderColor: '#5B6290' }}><WhatsAppIcon size={18} /> {t('common.whatsappUs')}</a>
                 <div className="mt-7 pt-6" style={{ borderTop: '1px solid #2A2F57' }}>
                   <div className="font-bold mb-3" style={{ color: '#fff' }}>{t('services.otherServices')}</div>
                   {SERVICES.filter((s) => s.slug !== slug).map((s) => (

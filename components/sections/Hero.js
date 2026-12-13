@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import IMAGES from '../../lib/images.json';
+import WhatsAppIcon from '../ui/WhatsAppIcon';
 
 /* ───────── simple flat illustrations (drawn in code: no image downloads, always sharp) ───────── */
 const S = { fill: '#0A0F45', stroke: '#3A4073', strokeWidth: 3 };
@@ -96,9 +97,9 @@ function ArtShield() {
   );
 }
 
-const ARTS = [ArtBrowser, ArtPhone, ArtSearch, ArtAI, ArtShield];
-const BG = ['hero-banner-1', 'hero-banner-2', 'hero-banner-3', 'hero-banner-4', 'hero-banner-5'];
-const DELAY = 7000;
+const ARTS = [ArtBrowser, ArtPhone, ArtSearch, ArtAI, ArtShield, ArtSearch, ArtBrowser, ArtPhone];
+const BG = ['hero-banner-1', 'hero-banner-2', 'hero-banner-3', 'hero-banner-4', 'hero-banner-5', 'hero-banner-6', 'hero-banner-7', 'hero-banner-8'];
+const DELAY = 6000;
 
 // Optional background banner per slide (your hero banner 1–5). Sits BEHIND everything with a dark overlay,
 // so the text and illustration stay readable. If the file isn't there yet, nothing is shown.
@@ -121,26 +122,24 @@ export default function Hero() {
   const slides = t('hero.slides');
   const n = slides.length;
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const paused = false; // the slideshow never stops, even when the visitor taps or hovers
   const [resume, setResume] = useState(0);
   const touchX = useRef(null);
 
   useEffect(() => {
-    if (paused) return undefined;
     const tm = setTimeout(() => setI((p) => (p + 1) % n), DELAY);
     return () => clearTimeout(tm);
-  }, [i, paused, resume, n]);
+  }, [i, resume, n]);
 
   const s = slides[i];
   const Art = ARTS[i];
-  const go = (d) => setI((p) => (p + d + n) % n);
+  const go = (d) => { setI((p) => (p + d + n) % n); setResume((r) => r + 1); };
   const dirSign = isAr ? -1 : 1;
 
   return (
     <section className="relative overflow-hidden" style={{ background: '#000129', minHeight: '100vh' }}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => { setPaused(false); setResume((r) => r + 1); }}
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; setPaused(true); }}
-      onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touchX.current ?? 0); if (Math.abs(dx) > 50) go(dx < 0 ? dirSign : -dirSign); setPaused(false); setResume((r) => r + 1); }}>
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touchX.current ?? 0); if (Math.abs(dx) > 50) go(dx < 0 ? dirSign : -dirSign); }}>
       {/* banner images (background only) */}
       {BG.slice(0, n).map((id, idx) => <Banner key={id} id={id} active={idx === i} eager={idx === 0} isAr={isAr} />)}
       <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 1, background: `linear-gradient(${isAr ? 'to left' : 'to right'}, rgba(0,1,41,0.93) 0%, rgba(0,1,41,0.78) 48%, rgba(0,1,41,0.5) 100%)` }} />
@@ -161,8 +160,8 @@ export default function Hero() {
             </h2>
             <p className="mt-6 mb-9" style={{ color: '#D5D8E8', fontSize: '1.3rem', lineHeight: 1.65, maxWidth: 540 }}>{s.text}</p>
             <div className="flex flex-wrap gap-4">
-              <Link href={s.href} className="btn-primary">{s.cta} <ArrowRight size={20} className="flip-rtl" /></Link>
-              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('hero.whatsapp')}</a>
+              <Link href={s.href} className="btn-primary" aria-label={s.cta}>{t('common.learnMore')} <ArrowRight size={20} className="flip-rtl" /></Link>
+              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><WhatsAppIcon size={20} /> {t('hero.whatsapp')}</a>
             </div>
           </div>
         </div>
@@ -174,7 +173,7 @@ export default function Hero() {
         <div className="max-w-7xl mx-auto px-6 flex items-center gap-4">
           <div className="flex gap-2 flex-1" style={{ maxWidth: 440 }}>
             {slides.map((sl, idx) => (
-              <button key={idx} onClick={() => setI(idx)} aria-label={`${idx + 1}: ${sl.kicker}`} className="flex-1 relative" style={{ height: 6, background: '#2A2F57' }}>
+              <button key={idx} onClick={() => { setI(idx); setResume((r) => r + 1); }} aria-label={`${idx + 1}: ${sl.kicker}`} className="flex-1 relative" style={{ height: 6, background: '#2A2F57' }}>
                 <span key={idx === i ? `a${i}-${resume}` : `b${idx}`} className="absolute top-0 bottom-0"
                   style={{ insetInlineStart: 0, background: '#DB333D', width: idx < i ? '100%' : 0, ...(idx === i ? { width: 0, animation: `progress ${DELAY}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' } : {}) }} />
               </button>

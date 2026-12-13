@@ -8,7 +8,8 @@ import SiteImage from '../components/ui/SiteImage';
 import { useScrollReveal } from '../lib/useScrollReveal';
 import { pageSEO, SITE } from '../lib/seo';
 import { useT } from '../lib/i18n';
-import { Code2, Zap, Search, Users, Award, MapPin, ArrowRight, MessageCircle } from 'lucide-react';
+import { Code2, Zap, Search, Users, Award, MapPin, ArrowRight } from 'lucide-react';
+import WhatsAppIcon from '../components/ui/WhatsAppIcon';
 
 const ICONS = [Code2, Zap, Search, Users, Award, MapPin];
 
@@ -74,7 +75,7 @@ export default function About() {
             <p className="mb-7" style={{ color: '#fff', fontSize: '1.25rem' }}>{t('aboutPage.ctaD')}</p>
             <div className="flex flex-wrap gap-4 justify-center">
               <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-navy" style={{ background: '#00001A', color: '#fff', borderColor: '#00001A' }}>{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
-              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
+              <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}><WhatsAppIcon size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>
         </section>
