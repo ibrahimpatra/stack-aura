@@ -205,7 +205,8 @@ export default function ProjectPage({ project: rawProject }) {
 
 export async function getServerSideProps({ params, res }) {
   const { slug } = params;
-  const { cleanHtml } = await import('../../lib/safe');
+  let cleanHtml = (h) => String(h || '').replace(/<[^>]*>/g, ' ');   // safe fallback if the sanitizer cannot load: text only, never raw HTML
+  try { cleanHtml = (await import('../../lib/safe')).cleanHtml; } catch (e) { console.error('[project page] sanitizer failed to load:', e?.message); }
   const { safeUrl } = await import('../../lib/safeUrl');
   const { publicCache, failed, plain } = await import('../../lib/cache');
   try {
@@ -213,9 +214,16 @@ export async function getServerSideProps({ params, res }) {
     if (!db) { failed(res); return { props: { project: null } }; }   // temporary problem → Google retries later
     const { collection, getDocs, getDoc, doc, query, where, limit } = await import('firebase/firestore');
     let d = null;
-    const snap = await getDocs(query(collection(db, 'projects'), where('slug', '==', slug), limit(1)));
-    if (!snap.empty) d = snap.docs[0];
-    else { const byId = await getDoc(doc(db, 'projects', slug)); if (byId.exists()) d = byId; }   // entries saved without a slug use their id
+    try {
+      const snap = await getDocs(query(collection(db, 'projects'), where('slug', '==', slug), limit(1)));
+      if (!snap.empty) d = snap.docs[0];
+      else { const byId = await getDoc(doc(db, 'projects', slug)); if (byId.exists()) d = byId; }   // entries saved without a slug use their id
+    } catch (qe) {
+      // the filtered query failed: read the whole list (the same call the /projects page uses, which works) and pick the project here
+      console.error('[project page] query failed, using list fallback:', slug, qe?.code, qe?.message);
+      const all = await getDocs(collection(db, 'projects'));
+      d = all.docs.find((x) => x.data().slug === slug || x.id === slug) || null;
+    }
     if (!d) return { notFound: true };                                                              // really missing → real 404
     const data = d.data();
     const project = {

@@ -9,7 +9,13 @@ const nextConfig = {
   },
   async rewrites() {
     // Nice own-domain image URLs: /media/my-photo.webp
-    return [{ source: '/media/:name', destination: '/api/media/:name' }];
+    return [
+      { source: '/media/:name', destination: '/api/media/:name' },
+      // the sitemap is a plain API response (full control of Content-Type), served at the normal sitemap URLs
+      { source: '/sitemap.xml', destination: '/api/sitemap' },
+      { source: '/sitemap-0.xml', destination: '/api/sitemap' },
+      { source: '/server-sitemap.xml', destination: '/api/sitemap' },
+    ];
   },
   async headers() {
     return [
