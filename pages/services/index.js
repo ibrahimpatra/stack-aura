@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import Navbar from '../../components/ui/Navbar';
 import Footer from '../../components/ui/Footer';
 import SEOHead from '../../components/ui/SEOHead';
@@ -50,7 +51,7 @@ export default function ServicesPage() {
             <h2 className="font-extrabold mb-4" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(1.9rem,4vw,2.8rem)', color: 'var(--ink)' }}>{t('services.helpTitle')}</h2>
             <p className="mb-8" style={{ color: 'var(--body)', fontSize: '1.25rem' }}>{t('services.helpText')}</p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link href="/contact" className="btn-primary">{t('services.getFree')} <ArrowRight size={20} className="flip-rtl" /></Link>
+              <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('services.getFree')} <ArrowRight size={20} className="flip-rtl" /></a>
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>

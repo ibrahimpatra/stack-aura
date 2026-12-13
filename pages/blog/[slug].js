@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import Navbar from '../../components/ui/Navbar';
 import Footer from '../../components/ui/Footer';
 import SEOHead from '../../components/ui/SEOHead';
@@ -103,7 +104,7 @@ export default function BlogPost({ post }) {
 
           <div className="mt-16 pt-8 flex items-center justify-between" style={{ borderTop: '1px solid var(--line)' }}>
             <Link href="/blog" className="btn-ghost text-sm px-4 py-2"><ArrowLeft size={14} className="flip-rtl" /> {t('blog.all')}</Link>
-            <Link href="/contact" className="btn-primary text-sm px-4 py-2">{t('common.quote')}</Link>
+            <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary text-sm px-4 py-2">{t('common.quote')}</a>
           </div>
         </div>
         </section>

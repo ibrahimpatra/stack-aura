@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import { ArrowRight } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 
@@ -21,7 +22,7 @@ export default function HowItWorks() {
             </div>
           ))}
         </div>
-        <div className="mt-14 reveal"><Link href="/contact" className="btn-primary">{t('how.cta')} <ArrowRight size={20} className="flip-rtl" /></Link></div>
+        <div className="mt-14 reveal"><a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('how.cta')} <ArrowRight size={20} className="flip-rtl" /></a></div>
       </div>
     </section>
   );

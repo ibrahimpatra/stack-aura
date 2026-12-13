@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import Navbar from '../../components/ui/Navbar';
 import Footer from '../../components/ui/Footer';
 import SEOHead from '../../components/ui/SEOHead';
@@ -182,7 +183,7 @@ export default function ProjectPage({ project: rawProject }) {
                   )}
                 </div>
                 <div className="h-px my-5" style={{ background: 'var(--line)' }} />
-                <Link href="/contact" className="btn-primary w-full justify-center">{isAr ? 'أبي مشروع مثله' : 'Build Something Similar'}</Link>
+                <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary w-full justify-center">{isAr ? 'أبي مشروع مثله' : 'Build Something Similar'}</a>
               </div>
             </div>
           </div>
@@ -190,7 +191,7 @@ export default function ProjectPage({ project: rawProject }) {
           {/* Nav between projects */}
           <div className="mt-16 pt-8 flex items-center justify-between reveal" style={{ borderTop: '1px solid var(--line)' }}>
             <Link href="/projects" className="btn-ghost"><ArrowLeft size={15} className="flip-rtl" /> {t('projects.all2')}</Link>
-            <Link href="/contact" className="btn-primary">{t('common.quote')}</Link>
+            <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('common.quote')}</a>
           </div>
         </div>
         </section>

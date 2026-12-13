@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { waLink } from '../../lib/whatsapp';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Menu, X, ChevronDown, ChevronRight, MessageCircle, Languages } from 'lucide-react';
@@ -84,7 +85,7 @@ export default function Navbar() {
 
         <div className="hidden xl:flex items-center gap-3">
           <LangSwitch />
-          <Link href="/contact" className="btn-primary" style={{ padding: '11px 22px', fontSize: '1rem' }}>{t('nav.quote')}</Link>
+          <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ padding: '11px 22px', fontSize: '1rem' }}>{t('nav.quote')}</a>
         </div>
 
         {/* Mobile / tablet: language button stays visible in the top bar */}
@@ -117,7 +118,7 @@ export default function Navbar() {
               )}
             </div>
           ))}
-          <Link href="/contact" className="btn-primary mt-5">{t('nav.quote')}</Link>
+          <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5">{t('nav.quote')}</a>
           <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-4"><MessageCircle size={18} /> {t('nav.whatsapp')}</a>
           <LangSwitch block />
         </div>

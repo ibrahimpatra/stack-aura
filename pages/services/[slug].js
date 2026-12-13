@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import Navbar from '../../components/ui/Navbar';
 import Footer from '../../components/ui/Footer';
 import SEOHead from '../../components/ui/SEOHead';
@@ -42,7 +43,7 @@ export default function ServicePage({ slug, technologies = [] }) {
             <h1 className="font-extrabold mb-5 reveal delay-1" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.2rem,5.2vw,3.9rem)', color: 'var(--ink)', lineHeight: 1.12, letterSpacing: '-0.02em', maxWidth: 900 }}>{g('headline')}</h1>
             <p className="mb-8 reveal delay-2" style={{ color: 'var(--body)', fontSize: '1.3rem', lineHeight: 1.65, maxWidth: 720 }}>{g('sub')}</p>
             <div className="flex flex-wrap gap-4 reveal delay-3">
-              <Link href="/contact" className="btn-primary">{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></Link>
+              <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>
@@ -96,7 +97,7 @@ export default function ServicePage({ slug, technologies = [] }) {
               <div className="p-7 reveal-right" style={{ background: '#000129', borderRadius: 6, boxShadow: '8px 8px 0 #DB333D', position: 'sticky', top: 100 }}>
                 <h3 className="font-extrabold mb-2" style={{ fontFamily: 'Syne,sans-serif', color: '#fff', fontSize: '1.4rem' }}>{t('services.readyTitle')}</h3>
                 <p className="mb-5" style={{ color: '#C3C7DB', fontSize: '1.05rem' }}>{t('services.readyText')}</p>
-                <Link href="/contact" className="btn-primary w-full mb-3">{t('common.quote')}</Link>
+                <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary w-full mb-3">{t('common.quote')}</a>
                 <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full" style={{ color: '#fff', borderColor: '#5B6290' }}><MessageCircle size={18} /> {t('common.whatsappUs')}</a>
                 <div className="mt-7 pt-6" style={{ borderTop: '1px solid #2A2F57' }}>
                   <div className="font-bold mb-3" style={{ color: '#fff' }}>{t('services.otherServices')}</div>

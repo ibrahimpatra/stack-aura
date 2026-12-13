@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { AuthProvider } from '../lib/AuthContext';
 import ErrorGuard from '../components/ui/ErrorGuard';
 import ChatWidget from '../components/ui/ChatWidget';
+import WhatsAppButton from '../components/ui/WhatsAppButton';
 import '../styles/globals.css';
 
 const PRIVATE = /^\/(admin|login)/;
@@ -28,7 +29,7 @@ export default function App({ Component, pageProps }) {
     <ErrorGuard resetKey={router.asPath}>
       <AuthProvider>
         <Component {...pageProps} />
-        {!PRIVATE.test(router.pathname) && <ChatWidget />}
+        {!PRIVATE.test(router.pathname) && <><WhatsAppButton /><ChatWidget /></>}
       </AuthProvider>
     </ErrorGuard>
   );
