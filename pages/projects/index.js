@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { waLink } from '../../lib/whatsapp';
 import Link from 'next/link';
 import Navbar from '../../components/ui/Navbar';
 import Footer from '../../components/ui/Footer';
@@ -44,7 +45,7 @@ export default function Projects({ projects, projectClients }) {
               <div className="text-center py-16 reveal">
                 <p className="font-extrabold mb-3" style={{ fontFamily: 'Syne,sans-serif', color: 'var(--ink)', fontSize: '1.8rem' }}>{t('projects.emptyTitle')}</p>
                 <p className="mb-7" style={{ color: 'var(--body)', fontSize: '1.2rem' }}>{t('projects.empty')}</p>
-                <Link href="/contact" className="btn-primary">{t('common.quote')}</Link>
+                <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary">{t('common.quote')}</a>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">

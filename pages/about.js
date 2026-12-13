@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../lib/whatsapp';
 import Navbar from '../components/ui/Navbar';
 import Footer from '../components/ui/Footer';
 import SEOHead from '../components/ui/SEOHead';
@@ -72,7 +73,7 @@ export default function About() {
             <h2 className="font-extrabold mb-3" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2rem,4vw,3rem)', color: '#fff' }}>{t('aboutPage.ctaT')}</h2>
             <p className="mb-7" style={{ color: '#fff', fontSize: '1.25rem' }}>{t('aboutPage.ctaD')}</p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link href="/contact" className="btn-navy" style={{ background: '#00001A', color: '#fff', borderColor: '#00001A' }}>{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></Link>
+              <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-navy" style={{ background: '#00001A', color: '#fff', borderColor: '#00001A' }}>{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}><MessageCircle size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>

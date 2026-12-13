@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { waLink } from '../../lib/whatsapp';
 import { Check, ArrowRight } from 'lucide-react';
 import { useT } from '../../lib/i18n';
 
@@ -36,7 +37,7 @@ export default function PlansSection() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/contact" className={hot ? 'btn-primary' : 'btn-ghost'} style={hot ? undefined : { borderColor: '#000129', color: '#000129' }}>{t('plans.cta')} <ArrowRight size={18} className="flip-rtl" /></Link>
+                <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className={hot ? 'btn-primary' : 'btn-ghost'} style={hot ? undefined : { borderColor: '#000129', color: '#000129' }}>{t('plans.cta')} <ArrowRight size={18} className="flip-rtl" /></a>
               </div>
             );
           })}
