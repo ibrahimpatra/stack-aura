@@ -3,12 +3,15 @@ import { Github, Twitter, Linkedin, Instagram, Youtube, Mail, MapPin } from 'luc
 import { SITE, SERVICES, SOCIAL } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import Logo from './Logo';
+import { useRouter } from 'next/router';
+import SiteTechMarquee from '../sections/SiteTechMarquee';
 import WhatsAppIcon from './WhatsAppIcon';
 
 const LINK = { color: '#B4BAD6', fontSize: '1.05rem' };
 
 export default function Footer() {
   const { t } = useT();
+  const { pathname } = useRouter();
   const year = new Date().getFullYear();
   const quick = [
     { label: t('nav.home'), href: '/' }, { label: t('nav.about'), href: '/about' }, { label: t('nav.work'), href: '/projects' },
@@ -16,6 +19,8 @@ export default function Footer() {
   ];
   const hover = (on) => (e) => { e.currentTarget.style.color = on ? '#FFFFFF' : '#B4BAD6'; };
   return (
+    <>
+    {pathname !== '/' && pathname !== '/ar' && <SiteTechMarquee />}
     <footer style={{ background: '#00001A', borderTop: '6px solid #DB333D', position: 'relative', zIndex: 2 }}>
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
@@ -65,5 +70,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

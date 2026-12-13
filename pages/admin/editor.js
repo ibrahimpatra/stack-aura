@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
 import { Save, ArrowLeft, Eye, Image, X } from 'lucide-react';
 import TagPicker from '../../components/admin/TagPicker';
+import SeoFields from '../../components/admin/SeoFields';
 import ImageUploader from '../../components/admin/ImageUploader';
 import { figureHtml } from '../../lib/media';
 
@@ -19,6 +20,7 @@ export default function BlogEditor() {
 
   const [form, setForm] = useState({
     title: '', slug: '', excerpt: '', content: '', title_ar: '', excerpt_ar: '', content_ar: '',
+    metaTitle: '', metaDescription: '', metaTitle_ar: '', metaDescription_ar: '', keywords: [],
     tags: [], tag: '', tagColor: '#DB333D', readTime: '5 min read', coverImage: '', coverAlt: '',
   });
   const [saving, setSaving] = useState(false);
@@ -150,7 +152,10 @@ export default function BlogEditor() {
                 </div>
               </div>
 
-              {/* Arabic version */}
+              {/* SEO */}
+          <SeoFields form={form} up={up} />
+
+          {/* Arabic version */}
               <div className="p-5 rounded-xl" style={{ background: '#F3F4F8', border: '1px solid #DDE1EA' }}>
                 <div className="font-bold mb-1" style={{ color: '#000129', fontFamily: 'Syne,sans-serif' }}>Arabic version (optional)</div>
                 <p className="mb-4" style={{ color: '#6B7280', fontSize: '0.95rem' }}>Fill this in and the Arabic site (/ar) shows it. Leave empty and Arabic visitors see the English post.</p>

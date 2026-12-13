@@ -10,6 +10,7 @@ import { normImages, absUrl } from '../../lib/media';
 import { useT, loc } from '../../lib/i18n';
 import { useScrollReveal } from '../../lib/useScrollReveal';
 import { pageSEO, SITE } from '../../lib/seo';
+import { seoOverrides } from '../../lib/seoFields';
 import { ArrowLeft, ExternalLink, Github, CheckCircle2, Calendar, Tag } from 'lucide-react';
 
 function formatDate(ts, locale = 'en') {
@@ -34,11 +35,15 @@ export default function ProjectPage({ project: rawProject }) {
 
   const project = { ...rawProject, title: loc(rawProject, 'title', locale) || rawProject.title, excerpt: loc(rawProject, 'excerpt', locale) || rawProject.excerpt, description: loc(rawProject, 'description', locale) || rawProject.description };
 
+  const ov = seoOverrides(rawProject, locale);
+  const plainDesc = (project.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
   const seo = pageSEO({
-    title: `${project.title}${project.client ? ` — ${project.client}` : ''} | stackaura.cc`,
-    description: project.excerpt || project.description?.slice(0, 160) || `${project.title} — a project by stackaura.cc.`,
+    title: ov.title || `${project.title}${project.client ? ` — ${project.client}` : ''}`,
+    description: ov.description || project.excerpt || plainDesc || `${project.title} — a project by stackaura.cc.`,
     path: `/projects/${project.slug}`,
+    locale,
     extraKeywords: [
+      ...ov.keywords,
       project.client ? `${project.client} website` : '',
       project.client ? `${project.client} web development` : '',
       ...(project.tags || []),
@@ -52,12 +57,12 @@ export default function ProjectPage({ project: rawProject }) {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: project.title,
-    description: project.excerpt || project.description,
+    description: ov.description || project.excerpt || plainDesc,
     creator: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     ...(project.client && { contributor: { '@type': 'Organization', name: project.client } }),
     ...(project.liveUrl && { url: project.liveUrl }),
     ...(project.images?.length && { image: normImages(project.images).map((im) => ({ '@type': 'ImageObject', contentUrl: absUrl(im.src), url: absUrl(im.src), name: im.title || im.alt || project.title, caption: im.caption || im.alt || project.title, description: im.alt || project.title, creator: { '@type': 'Organization', name: SITE.name }, representativeOfPage: false })) }),
-    keywords: (project.tags || []).join(', '),
+    keywords: [...ov.keywords, ...(project.tags || [])].join(', '),
   };
 
   return (

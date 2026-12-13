@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
 import { Save, ArrowLeft, Plus, X, Star } from 'lucide-react';
 import TagPicker from '../../components/admin/TagPicker';
+import SeoFields from '../../components/admin/SeoFields';
 import ImageUploader from '../../components/admin/ImageUploader';
 import { normImages } from '../../lib/media';
 
@@ -21,6 +22,7 @@ export default function ProjectEditor() {
     title: '', slug: '', client: '', excerpt: '', description: '', title_ar: '', excerpt_ar: '', description_ar: '',
     images: [], tags: [], features: [], results: [],
     liveUrl: '', githubUrl: '', featured: false, order: 0,
+    metaTitle: '', metaDescription: '', metaTitle_ar: '', metaDescription_ar: '', keywords: [],
   });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -170,6 +172,9 @@ export default function ProjectEditor() {
               </div>
             )}
           </div>
+
+          {/* SEO */}
+          <SeoFields form={form} up={up} />
 
           {/* Arabic version */}
           <div className="card p-6">
