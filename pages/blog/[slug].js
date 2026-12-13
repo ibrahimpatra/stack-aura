@@ -9,6 +9,7 @@ import { SITE } from '../../lib/seo';
 import { useT, loc } from '../../lib/i18n';
 import { useScrollReveal } from '../../lib/useScrollReveal';
 import { pageSEO } from '../../lib/seo';
+import { seoOverrides } from '../../lib/seoFields';
 import { ArrowLeft, Calendar, Clock, Share2 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -32,13 +33,16 @@ export default function BlogPost({ post }) {
     </div>
   );
 
+  const ov = seoOverrides(post, locale);
   post = { ...post, title: loc(post, 'title', locale) || post.title, excerpt: loc(post, 'excerpt', locale) || post.excerpt, content: loc(post, 'content', locale) || post.content };
 
   const seo = pageSEO({
-    title: post.title,
-    description: post.excerpt,
+    title: ov.title || post.title,
+    description: ov.description || post.excerpt,
     path: `/blog/${post.slug}`,
-    extraKeywords: [...(post.tags || []), 'web development tips', 'stackaura digital blog'].filter(Boolean),
+    locale,
+    extraKeywords: [
+      ...ov.keywords,...(post.tags || []), 'web development tips', 'stackaura digital blog'].filter(Boolean),
     ogImage: post.coverImage ? absUrl(post.coverImage) : undefined,
   });
 
@@ -51,7 +55,7 @@ export default function BlogPost({ post }) {
     mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
     ...(post.createdAt && { datePublished: post.createdAt }),
     ...(post.updatedAt && { dateModified: post.updatedAt }),
-    keywords: (post.tags || []).join(', '),
+    keywords: [...ov.keywords, ...(post.tags || [])].join(', '),
     author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/logo.png` } },
     ...(post.coverImage && { image: { '@type': 'ImageObject', contentUrl: absUrl(post.coverImage), url: absUrl(post.coverImage), caption: post.coverAlt || post.title, name: post.title } }),
