@@ -17,6 +17,13 @@ const ok = (id, result) => ({ jsonrpc: '2.0', id, result });
 const fail = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
 export default async function handler(req, res) {
+  try { return await run(req, res); } catch (e) {
+    console.error('[mcp] crashed:', e?.message || e, e?.stack || '');
+    return res.status(500).json({ error: 'connector_error', detail: String(e?.message || e).slice(0, 200) });
+  }
+}
+
+async function run(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   const secret = process.env.MCP_TOKEN || '';
   if (secret.length < 24) return res.status(503).json({ error: 'MCP_TOKEN is not set (24+ characters).' });
@@ -24,7 +31,7 @@ export default async function handler(req, res) {
   const given = String(req.query.token || '');
   if (!same(given, secret)) { bad(clientIp(req)); return res.status(404).end('Not found'); }
   if (req.method === 'DELETE') return res.status(405).end();
-  if (req.method !== 'POST') return res.status(405).setHeader('Allow', 'POST').end();
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'POST only. This is the connector address: add it in claude.ai.' }); }
 
   const msg = req.body;
   if (Array.isArray(msg)) return res.status(200).json((await Promise.all(msg.map(handle))).filter(Boolean));
