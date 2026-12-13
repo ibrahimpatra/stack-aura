@@ -3,3 +3,6 @@ node_modules/
 .next/
 out/
 .firebase/
+.env
+.env.*
+!.env.local.example
