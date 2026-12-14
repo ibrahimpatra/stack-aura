@@ -50,14 +50,14 @@ export default function Blog({ posts = [] }) {
             </div>
           ) : (
             <div className="space-y-5">
-              {filtered.map((post, i) => (
+              {filtered.map((post) => (
                 <Link href={`/blog/${post.slug}`} key={post.id}
-                  className={`card block p-6 reveal delay-${(i % 3) + 1}`}>
+                  className="card block p-6">
                   <div className="flex flex-col sm:flex-row sm:items-start gap-5">
                     <div className="sm:w-56 flex-shrink-0"><BrandImage src={post.coverImage} alt={post.coverAlt || loc(post, 'title', locale)} width={1200} height={630} rounded={4} compact /></div>
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-3 mb-3">
-                        {(post.tags?.length ? post.tags : post.tag ? [post.tag] : []).map((t) => <TechPill key={t} name={t} plain />)}
+                        {(post.tags?.length ? post.tags : post.tag ? [post.tag] : []).slice(0, 4).map((t) => <TechPill key={t} name={t} plain />)}
                         <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--mute)', fontFamily: 'IBM Plex Sans,sans-serif' }}>
                           <Calendar size={11} /> {formatDate(post.createdAt)}
                         </span>
