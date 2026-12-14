@@ -11,11 +11,11 @@ function Item({ name }) {
   const logo = techLogo(name);
   return (
     <div className="flex items-center gap-3 flex-shrink-0 select-none"
-      style={{ background: '#1C1D20', border: '1px solid #3D3F45', borderRadius: 6, padding: '14px 24px', minWidth: 170 }}>
+      style={{ background: '#FFFFFF', border: '1px solid #DADADF', borderRadius: 6, padding: '14px 24px', minWidth: 170 }}>
       {logo
         ? <img src={logo} alt="" width={36} height={36} draggable={false} style={{ width: 36, height: 36, objectFit: 'contain' }} />
         : <span className="flex items-center justify-center font-bold" style={{ width: 36, height: 36, borderRadius: 6, background: '#DB333D', color: '#fff', fontFamily: 'Syne,sans-serif' }}>{name.charAt(0).toUpperCase()}</span>}
-      <span style={{ color: '#F3F4FA', fontWeight: 600, fontSize: '1.1rem', whiteSpace: 'nowrap' }}>{name}</span>
+      <span style={{ color: '#000129', fontWeight: 600, fontSize: '1.1rem', whiteSpace: 'nowrap' }}>{name}</span>
     </div>
   );
 }

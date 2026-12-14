@@ -14,7 +14,7 @@ export default function AboutSection() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <div className="reveal-left">
           <div className="section-label mb-5">{t('about.label')}</div>
-          <h2 className="font-extrabold mb-6" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.1rem,4.4vw,3.4rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+          <h2 className="font-extrabold mb-6" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(1.8rem,3.6vw,2.7rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
             {t('about.t1')} <span className="scribble" style={{ color: '#DB333D' }}>{t('about.t2')}</span>
           </h2>
           <p className="mb-8" style={{ color: 'var(--body)', fontSize: '1.25rem', lineHeight: 1.75 }}>{t('about.text')}</p>
@@ -32,7 +32,7 @@ export default function AboutSection() {
         </div>
 
         <div className="reveal-right relative">
-          <div style={{ transform: 'rotate(1.6deg)', border: '3px solid #151517', background: '#1C1D20', boxShadow: '12px 12px 0 #DB333D', borderRadius: 4, overflow: 'hidden' }}>
+          <div style={{ transform: 'rotate(1.6deg)', border: '3px solid #000129', background: '#ECECEE', boxShadow: '12px 12px 0 #DB333D', borderRadius: 4, overflow: 'hidden' }}>
             <SiteImage id="about-workspace" rounded={0} fallback />
           </div>
           <div className="absolute flex items-center justify-center text-center"

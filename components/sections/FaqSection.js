@@ -18,7 +18,7 @@ export default function FaqSection() {
           <div className="section-label mb-4">{t('faq.label')}</div>
           <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.1rem,4.4vw,3.2rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>{t('faq.title')}</h2>
         </div>
-        <div style={{ borderTop: '2px solid #151517' }}>
+        <div style={{ borderTop: '2px solid #000129' }}>
           {items.map((f, i) => (
             <div key={f.q} style={{ borderBottom: '1px solid var(--line)' }}>
               <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="w-full flex items-center justify-between gap-4 py-6 text-start">

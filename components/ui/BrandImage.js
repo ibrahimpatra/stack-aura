@@ -8,12 +8,12 @@ export function BrandTile({ ratio = '3 / 2', rounded = 6, label = 'stackaura.cc'
     <div role="img" aria-label={label}
       style={{
         aspectRatio: ratio, width: '100%', borderRadius: rounded, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', gap: compact ? 6 : 14, background: '#151517',
+        alignItems: 'center', justifyContent: 'center', gap: compact ? 6 : 14, background: '#ECECEE',
         backgroundImage: 'radial-gradient(circle at 50% 35%, rgba(219,51,61,0.32), transparent 62%), linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px)',
-        backgroundSize: 'auto, 40px 40px, 40px 40px', border: '1px solid #34363B', ...style,
+        backgroundSize: 'auto, 40px 40px, 40px 40px', border: '1px solid #DADADF', ...style,
       }}>
-      <LogoMark size={compact ? 34 : 64} dark />
-      <Wordmark dark size={compact ? '1rem' : '1.5rem'} />
+      <LogoMark size={compact ? 34 : 64} />
+      <Wordmark size={compact ? '1rem' : '1.5rem'} />
     </div>
   );
 }

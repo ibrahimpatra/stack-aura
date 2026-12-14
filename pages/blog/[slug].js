@@ -86,7 +86,7 @@ export default function BlogPost({ post }) {
               </span>
             )}
             <button onClick={copy} className="ml-auto flex items-center gap-1 text-xs"
-              style={{ color: copied ? '#DB333D' : '#8D93B5', fontFamily: 'IBM Plex Sans,sans-serif' }}>
+              style={{ color: copied ? '#DB333D' : '#6E7079', fontFamily: 'IBM Plex Sans,sans-serif' }}>
               <Share2 size={11} /> {copied ? t('blog.copied') : t('blog.share')}
             </button>
           </div>
