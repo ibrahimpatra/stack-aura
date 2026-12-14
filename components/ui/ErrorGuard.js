@@ -17,7 +17,7 @@ export default class ErrorGuard extends React.Component {
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#000129', color: '#F3F4FA', textAlign: 'center', padding: 24 }}>
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#151517', color: '#F3F4FA', textAlign: 'center', padding: 24 }}>
         <div><p style={{ fontSize: 22, marginBottom: 14 }}>Something went wrong loading this page.</p>
           <a href="/" style={{ color: '#FF5A63' }}>Back to home</a></div>
       </div>

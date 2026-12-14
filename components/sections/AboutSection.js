@@ -32,7 +32,7 @@ export default function AboutSection() {
         </div>
 
         <div className="reveal-right relative">
-          <div style={{ transform: 'rotate(1.6deg)', border: '3px solid #000129', background: '#14172E', boxShadow: '12px 12px 0 #DB333D', borderRadius: 4, overflow: 'hidden' }}>
+          <div style={{ transform: 'rotate(1.6deg)', border: '3px solid #151517', background: '#1C1D20', boxShadow: '12px 12px 0 #DB333D', borderRadius: 4, overflow: 'hidden' }}>
             <SiteImage id="about-workspace" rounded={0} fallback />
           </div>
           <div className="absolute flex items-center justify-center text-center"

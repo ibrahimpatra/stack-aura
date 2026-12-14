@@ -7,6 +7,7 @@ import { SERVICES, SITE } from '../../lib/seo';
 import { useT } from '../../lib/i18n';
 import Logo from './Logo';
 import WhatsAppIcon from './WhatsAppIcon';
+import ScrollProgress from './ScrollProgress';
 
 export default function Navbar() {
   const { t, locale, isAr } = useT();
@@ -47,15 +48,17 @@ export default function Navbar() {
   const LangSwitch = ({ block = false }) => (
     <Link href={router.asPath} locale={otherLocale} hrefLang={otherLocale} scroll={false}
       className={`flex items-center justify-center gap-2 ${block ? 'btn-ghost mt-4' : ''}`}
-      style={block ? undefined : { color: '#F3F4FA', border: '2px solid #5B6290', borderRadius: 4, padding: '8px 14px', fontWeight: 700, fontSize: '1rem' }}
+      style={block ? undefined : { color: '#F3F4FA', border: '2px solid #6B6E76', borderRadius: 4, padding: '8px 14px', fontWeight: 700, fontSize: '1rem' }}
       aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>
       <Languages size={18} /> {t('nav.switch')}
     </Link>
   );
 
   return (
+    <>
+    <ScrollProgress />
     <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-      style={{ background: scrolled ? 'rgba(0,1,41,0.96)' : 'rgba(0,1,41,0.82)', backdropFilter: 'blur(14px)', borderBottom: `1px solid ${scrolled ? '#2A2F57' : 'transparent'}`, borderTop: '4px solid #DB333D' }}>
+      style={{ background: scrolled ? 'rgba(21,21,23,0.96)' : 'rgba(21,21,23,0.82)', backdropFilter: 'blur(14px)', borderBottom: `1px solid ${scrolled ? '#34363B' : 'transparent'}`, borderTop: '4px solid #DB333D' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
         <div onClick={logoClick} className="cursor-pointer" role="link" aria-label="stackaura.cc"><Logo dark fluid /></div>
 
@@ -69,10 +72,10 @@ export default function Navbar() {
               </Link>
               {item.dropdown && dropdown === item.href && (
                 <div className="absolute top-full pt-2 w-80" style={{ zIndex: 100, insetInlineStart: 0 }}>
-                  <div className="p-2" style={{ background: '#070B3B', border: '1px solid #2A2F57', borderRadius: 6, boxShadow: '6px 6px 0 #DB333D' }}>
+                  <div className="p-2" style={{ background: '#1E1F23', border: '1px solid #34363B', borderRadius: 6, boxShadow: '6px 6px 0 #DB333D' }}>
                     {item.dropdown.map((d) => (
                       <Link key={d.href} href={d.href} className="block px-4 py-3 transition-colors" style={{ fontSize: '1.05rem', color: '#C3C7DB', borderRadius: 4 }}
-                        onMouseEnter={(e) => { e.currentTarget.style.color = '#FFFFFF'; e.currentTarget.style.background = '#14172E'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.color = '#FFFFFF'; e.currentTarget.style.background = '#1C1D20'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.color = '#C3C7DB'; e.currentTarget.style.background = 'transparent'; }}>
                         {d.label}
                       </Link>
@@ -93,7 +96,7 @@ export default function Navbar() {
         <div className="xl:hidden flex items-center gap-2">
           <Link href={router.asPath} locale={otherLocale} hrefLang={otherLocale} scroll={false}
             className="flex items-center gap-1.5"
-            style={{ color: '#F3F4FA', border: '2px solid #5B6290', borderRadius: 4, padding: '6px 9px', fontWeight: 700, fontSize: '0.92rem', lineHeight: 1.2 }}
+            style={{ color: '#F3F4FA', border: '2px solid #6B6E76', borderRadius: 4, padding: '6px 9px', fontWeight: 700, fontSize: '0.92rem', lineHeight: 1.2 }}
             aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>
             <Languages size={17} /> {isAr ? 'EN' : 'عربي'}
           </Link>
@@ -104,10 +107,10 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="xl:hidden px-6 pb-6 flex flex-col" style={{ background: '#00001A', borderTop: '1px solid #2A2F57', maxHeight: 'calc(100vh - 72px)', overflowY: 'auto' }}>
+        <div className="xl:hidden px-6 pb-6 flex flex-col" style={{ background: '#0E0E10', borderTop: '1px solid #34363B', maxHeight: 'calc(100vh - 72px)', overflowY: 'auto' }}>
           {NAV.map((item) => (
             <div key={item.href}>
-              <Link href={item.href} className="block py-4" style={{ fontSize: '1.2rem', fontWeight: 600, color: isActive(item.href) ? '#FF5A63' : '#F3F4FA', borderBottom: '1px solid #1D2140' }}>{item.label}</Link>
+              <Link href={item.href} className="block py-4" style={{ fontSize: '1.2rem', fontWeight: 600, color: isActive(item.href) ? '#FF5A63' : '#F3F4FA', borderBottom: '1px solid #26272B' }}>{item.label}</Link>
               {item.dropdown && (
                 <div className="py-1" style={{ paddingInlineStart: 16 }}>
                   {item.dropdown.map((d) => (
@@ -125,5 +128,6 @@ export default function Navbar() {
         </div>
       )}
     </nav>
+    </>
   );
 }

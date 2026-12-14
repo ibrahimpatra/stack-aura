@@ -13,7 +13,7 @@ export default function HowItWorks() {
           <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.1rem,4.4vw,3.4rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>{t('how.title')}</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 relative">
-          <div className="hidden md:block absolute" style={{ insetInline: '8%', top: 54, borderTop: '3px dashed #3A4073' }} />
+          <div className="hidden md:block absolute" style={{ insetInline: '8%', top: 54, borderTop: '3px dashed #45474D' }} />
           {t('how.steps').map((s, i) => (
             <div key={i} className={`relative reveal delay-${i + 1}`}>
               <div className="font-extrabold mb-5 inline-block px-3 mono-num" style={{ fontSize: '5.2rem', lineHeight: 1, color: 'transparent', WebkitTextStroke: '3px #DB333D', background: 'var(--bg)' }}>0{i + 1}</div>

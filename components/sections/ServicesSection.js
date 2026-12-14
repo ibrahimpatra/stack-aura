@@ -16,9 +16,9 @@ export default function ServicesSection() {
           <p style={{ color: 'var(--body)', fontSize: '1.25rem' }}>{t('services.sub')}</p>
         </div>
 
-        <div style={{ borderTop: '2px solid #3A4073' }}>
+        <div style={{ borderTop: '2px solid #45474D' }}>
           {SERVICES.map((s, i) => (
-            <Link href={`/services/${s.slug}`} key={s.slug} className="group grid items-center gap-5 py-6 px-3 reveal transition-colors hover:bg-[#000129]"
+            <Link href={`/services/${s.slug}`} key={s.slug} className="group grid items-center gap-5 py-6 px-3 reveal transition-colors hover:bg-[#151517]"
               style={{ gridTemplateColumns: 'auto 1fr auto', borderBottom: '1px solid var(--line)' }}>
               <span className="flex items-center gap-4">
                 <span className="mono-num" style={{ color: 'var(--red-hi)', fontSize: '1.2rem', minWidth: 30 }}>0{i + 1}</span>
