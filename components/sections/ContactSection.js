@@ -24,7 +24,8 @@ export default function ContactSection({ full = false }) {
   ];
 
   return (
-    <section id="contact" className="py-24 px-6 relative z-10" style={{ background: 'var(--bg)' }}>
+    <section id="contact" className="py-24 px-6 relative z-10 deco-host overflow-hidden" style={{ background: 'var(--bg)' }}>
+      <div className="deco-bg stripes" aria-hidden="true" /><div className="deco-bg deco-circle" aria-hidden="true" />
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16">
         <div>
           <div className="section-label mb-4 reveal">{t('contact.label')}</div>
@@ -38,7 +39,7 @@ export default function ContactSection({ full = false }) {
               return (
                 <Tag key={item.l} href={item.href} target={item.href?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"
                   className="flex items-center gap-4 p-4 transition-all" style={{ background: 'var(--tint)', border: '1px solid var(--line)', borderRadius: 6 }}>
-                  <div className="w-12 h-12 flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(219,51,61,0.14)', color: '#FF5A63', borderRadius: 4 }}>{item.icon}</div>
+                  <div className="w-12 h-12 flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(219,51,61,0.14)', color: '#C4222C', borderRadius: 4 }}>{item.icon}</div>
                   <div>
                     <div style={{ color: 'var(--mute)', fontSize: '0.98rem' }}>{item.l}</div>
                     <div style={{ color: 'var(--ink)', fontSize: '1.1rem', fontWeight: 600 }} dir={item.ltr ? 'ltr' : undefined}>{item.v}</div>

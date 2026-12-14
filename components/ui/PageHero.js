@@ -2,6 +2,7 @@
 export default function PageHero({ label, t1, t2, sub, children, align = 'center' }) {
   return (
     <section className="pt-36 pb-16 px-6 grid-bg relative overflow-hidden" style={{ background: 'var(--bg)', borderBottom: '5px solid #DB333D' }}>
+      <div className="absolute inset-0 stripes pointer-events-none" />
       <div className="absolute pointer-events-none" style={{ width: 520, height: 520, borderRadius: '50%', background: '#DB333D', opacity: 0.13, insetInlineEnd: '-8%', top: '-45%' }} />
       <div className={`relative max-w-4xl mx-auto ${align === 'center' ? 'text-center' : ''}`}>
         {label && <div className="section-label mb-5 reveal">{label}</div>}

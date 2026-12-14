@@ -6,14 +6,14 @@
 
 /* ───────── palette: dark grey + white + red, navy accent (white only for text) ───────── */
 :root {
-  --navy: #000129; --deep: #0E0E10; --slate: #1C1D20; --slate-2: #26272B;
+  --navy: #000129; --deep: #E4E4E8; --slate: #ECECEE; --slate-2: #F1F1F3;
   --red: #DB333D;
-  /* surface variables: dark by default */
-  --bg: #151517; --bg2: #1C1D20; --card: #1E1F23; --line: #34363B;
-  --ink: #F3F4FA; --ink2: #E4E6F2; --body: #C3C7DB; --mute: #8D93B5; --red-hi: #FF5A63;
-  --tint: rgba(255,255,255,0.06); --tint-line: rgba(255,255,255,0.14);
-  --pill-bg: #1C1D20; --pill-line: #3D3F45; --pill-ink: #E6E7EA; --ghost-line: #6B6E76;
-  --input-bg: #232427; --input-line: #45474D;
+  /* light surfaces: white and light grey. Navy and red are used for fonts and accents. */
+  --bg: #F7F7F8; --bg2: #FFFFFF; --card: #FFFFFF; --line: #DADADF;
+  --ink: #000129; --ink2: #1B1D3A; --body: #45474F; --mute: #6E7079; --red-hi: #C4222C;
+  --tint: rgba(0,1,41,0.05); --tint-line: rgba(0,1,41,0.14);
+  --pill-bg: #FFFFFF; --pill-line: #CFCFD4; --pill-ink: #1B1D3A; --ghost-line: #9A9CA5;
+  --input-bg: #FFFFFF; --input-line: #CFCFD4;
 }
 /* Light surface: add className="light" to any section for a light band (keeps the page from feeling all-dark) */
 .light, .light-ui {
@@ -27,10 +27,10 @@
 .light-ui { --ink: #000129; --body: #374151; --mute: #6B7280; --red-hi: #B91C26; color: #1F2937; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; overflow-x: clip; font-size: 93.75%; }
 body {
   background: var(--bg); color: var(--body);
-  font-family: 'IBM Plex Sans', sans-serif; font-size: 1.125rem; line-height: 1.7;
+  font-family: 'IBM Plex Sans', sans-serif; font-size: 1.05rem; line-height: 1.7;
   overflow-x: hidden; -webkit-font-smoothing: antialiased;
 }
 /* fine paper-grain texture so it feels printed, not generated */
@@ -47,7 +47,7 @@ section { position: relative; }
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--deep); }
-::-webkit-scrollbar-thumb { background: #45474D; border-radius: 0; }
+::-webkit-scrollbar-thumb { background: #B4B6BE; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--red); }
 
 /* ───────── scroll reveal ───────── */
@@ -62,12 +62,9 @@ section { position: relative; }
 
 /* headline accents: plain red (no gradients) */
 .grad, .grad-red { background: none; -webkit-text-fill-color: var(--red); color: var(--red); }
-.scribble {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'><path d='M0 6 Q7.5 0 15 5 T30 5 T45 5 T60 4' fill='none' stroke='%23DB333D' stroke-width='3' stroke-linecap='round'/></svg>");
-  background-repeat: repeat-x; background-position: 0 100%; background-size: 60px 10px; padding-bottom: 12px;
-}
+.scribble { padding-bottom: 0; }
 
-.grid-bg { background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px); background-size: 56px 56px; }
+.grid-bg { background-image: linear-gradient(rgba(0,1,41,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0,1,41,0.045) 1px, transparent 1px); background-size: 56px 56px; }
 .light .grid-bg, .light-ui .grid-bg { background-image: linear-gradient(rgba(0,1,41,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,1,41,0.05) 1px, transparent 1px); }
 
 /* ───────── cards: square-ish with a hard offset shadow ───────── */
@@ -154,7 +151,6 @@ html[lang='ar'] body, html[lang='ar'] input, html[lang='ar'] textarea, html[lang
 html[lang='ar'] h1, html[lang='ar'] h2, html[lang='ar'] h3, html[lang='ar'] h4, html[lang='ar'] [style*='Syne'] { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif !important; letter-spacing: 0 !important; line-height: 1.35; }
 html[lang='ar'] body { line-height: 1.9; }
 html[lang='ar'] .section-label { letter-spacing: 0; font-size: 1.05rem; }
-html[lang='ar'] .scribble { padding-bottom: 14px; }
 [dir='rtl'] .flip-rtl { transform: scaleX(-1); }
 [dir='rtl'] .reveal-left { transform: translateX(32px); }
 [dir='rtl'] .reveal-right { transform: translateX(-32px); }
@@ -163,3 +159,9 @@ html[lang='ar'] .scribble { padding-bottom: 14px; }
 [dir='rtl'] .slide-in { animation-name: slideInRtl; }
 [dir='rtl'] .stripes { background-image: repeating-linear-gradient(65deg, rgba(219,51,61,0.12) 0 2px, transparent 2px 36px); }
 .mono-num { font-family: 'IBM Plex Mono', monospace; direction: ltr; unicode-bidi: isolate; }
+
+/* branded angled lines + half circle, reused on several sections */
+.deco-bg { position: absolute; pointer-events: none; z-index: 0; }
+.deco-bg.stripes { inset: 0; }
+.deco-circle { width: 560px; height: 560px; border-radius: 50%; background: #DB333D; opacity: 0.09; inset-inline-end: -14%; bottom: -40%; }
+.deco-host > :not(.deco-bg) { position: relative; z-index: 1; }

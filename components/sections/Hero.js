@@ -137,12 +137,12 @@ export default function Hero() {
   const dirSign = isAr ? -1 : 1;
 
   return (
-    <section className="relative overflow-hidden" style={{ background: '#151517', minHeight: '100vh' }}
+    <section className="relative overflow-hidden" style={{ background: '#F7F7F8', minHeight: '100vh' }}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - (touchX.current ?? 0); if (Math.abs(dx) > 50) go(dx < 0 ? dirSign : -dirSign); }}>
       {/* banner images (background only) */}
       {BG.slice(0, n).map((id, idx) => <Banner key={id} id={id} active={idx === i} eager={idx === 0} isAr={isAr} />)}
-      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 1, background: `linear-gradient(${isAr ? 'to left' : 'to right'}, rgba(21,21,23,0.93) 0%, rgba(21,21,23,0.78) 48%, rgba(21,21,23,0.5) 100%)` }} />
+      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 1, background: `linear-gradient(${isAr ? 'to left' : 'to right'}, rgba(247,247,248,0.96) 0%, rgba(247,247,248,0.86) 48%, rgba(247,247,248,0.6) 100%)` }} />
       <div className="absolute inset-0 stripes pointer-events-none" style={{ zIndex: 1 }} />
       <div className="absolute pointer-events-none" style={{ zIndex: 1, width: 720, height: 720, borderRadius: '50%', background: '#DB333D', opacity: 0.16, insetInlineEnd: '-12%', bottom: '-34%' }} />
 
@@ -152,13 +152,13 @@ export default function Hero() {
           <h1 className="sr-only">{t('hero.eyebrow')}</h1>
 
           <div key={`${i}-${isAr}`} className="slide-in">
-            <div className="mb-3 flex items-center gap-3" style={{ color: '#FF5A63', fontSize: '1.05rem' }}>
-              <span className="mono-num">0{i + 1} / 0{n}</span><span style={{ width: 24, height: 2, background: '#FF5A63', display: 'inline-block' }} /><span>{s.kicker}</span>
+            <div className="mb-3 flex items-center gap-3" style={{ color: '#C4222C', fontSize: '1.05rem' }}>
+              <span className="mono-num">0{i + 1} / 0{n}</span><span style={{ width: 24, height: 2, background: '#C4222C', display: 'inline-block' }} /><span>{s.kicker}</span>
             </div>
-            <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.5rem,6vw,4.8rem)', lineHeight: isAr ? 1.45 : 1.08, color: '#F3F4FA', letterSpacing: '-0.02em' }}>
+            <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.1rem,4.6vw,3.7rem)', lineHeight: isAr ? 1.45 : 1.08, color: '#000129', letterSpacing: '-0.02em' }}>
               {s.l1}<br /><span className="scribble" style={{ color: '#DB333D' }}>{s.l2}</span>
             </h2>
-            <p className="mt-6 mb-9" style={{ color: '#D5D8E8', fontSize: '1.3rem', lineHeight: 1.65, maxWidth: 540 }}>{s.text}</p>
+            <p className="mt-6 mb-9" style={{ color: '#3F414B', fontSize: '1.3rem', lineHeight: 1.65, maxWidth: 540 }}>{s.text}</p>
             <div className="flex flex-wrap gap-4">
               <Link href={s.href} className="btn-primary" aria-label={s.cta}>{t('common.learnMore')} <ArrowRight size={20} className="flip-rtl" /></Link>
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost"><WhatsAppIcon size={20} /> {t('hero.whatsapp')}</a>
@@ -173,14 +173,14 @@ export default function Hero() {
         <div className="max-w-7xl mx-auto px-6 flex items-center gap-4">
           <div className="flex gap-2 flex-1" style={{ maxWidth: 440 }}>
             {slides.map((sl, idx) => (
-              <button key={idx} onClick={() => { setI(idx); setResume((r) => r + 1); }} aria-label={`${idx + 1}: ${sl.kicker}`} className="flex-1 relative" style={{ height: 6, background: '#34363B' }}>
+              <button key={idx} onClick={() => { setI(idx); setResume((r) => r + 1); }} aria-label={`${idx + 1}: ${sl.kicker}`} className="flex-1 relative" style={{ height: 6, background: '#CFCFD4' }}>
                 <span key={idx === i ? `a${i}-${resume}` : `b${idx}`} className="absolute top-0 bottom-0"
                   style={{ insetInlineStart: 0, background: '#DB333D', width: idx < i ? '100%' : 0, ...(idx === i ? { width: 0, animation: `progress ${DELAY}ms linear forwards`, animationPlayState: paused ? 'paused' : 'running' } : {}) }} />
               </button>
             ))}
           </div>
-          <button onClick={() => go(-1)} aria-label={t('hero.prev')} className="w-11 h-11 flex items-center justify-center" style={{ border: '2px solid #6B6E76', color: '#F3F4FA', borderRadius: 4 }}><ArrowLeft size={20} className="flip-rtl" /></button>
-          <button onClick={() => go(1)} aria-label={t('hero.next')} className="w-11 h-11 flex items-center justify-center" style={{ border: '2px solid #6B6E76', color: '#F3F4FA', borderRadius: 4 }}><ArrowRight size={20} className="flip-rtl" /></button>
+          <button onClick={() => go(-1)} aria-label={t('hero.prev')} className="w-11 h-11 flex items-center justify-center" style={{ border: '2px solid #000129', color: '#000129', borderRadius: 4 }}><ArrowLeft size={20} className="flip-rtl" /></button>
+          <button onClick={() => go(1)} aria-label={t('hero.next')} className="w-11 h-11 flex items-center justify-center" style={{ border: '2px solid #000129', color: '#000129', borderRadius: 4 }}><ArrowRight size={20} className="flip-rtl" /></button>
         </div>
       </div>
     </section>

@@ -14,7 +14,7 @@ export default function ImageCarousel({ images: rawImages = [], title = '' }) {
 
   return (
     <>
-      <div className="relative rounded-2xl overflow-hidden" style={{ border: '1px solid #DDE1EA', background: '#151517' }}>
+      <div className="relative rounded-2xl overflow-hidden" style={{ border: '1px solid #DDE1EA', background: '#ECECEE' }}>
         {/* Main image */}
         <div className="relative" style={{ paddingBottom: '56.25%' }}>
           <img

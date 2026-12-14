@@ -7,8 +7,8 @@ export default function Ticker() {
   const words = t('ticker');
   const row = [...words, ...words].map((w, i) => (
     <span key={i} className="flex items-center flex-shrink-0" style={{ gap: 28, paddingInlineEnd: 28 }}>
-      <span style={{ fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.7rem', textTransform: 'uppercase', letterSpacing: '0.02em', color: i % 2 ? 'transparent' : '#0E0E10', WebkitTextStroke: i % 2 ? '2px #0E0E10' : '0' }}>{w}</span>
-      <Star size={22} fill="#0E0E10" color="#0E0E10" />
+      <span style={{ fontFamily: 'Syne,sans-serif', fontWeight: 800, fontSize: '1.7rem', textTransform: 'uppercase', letterSpacing: '0.02em', color: i % 2 ? 'transparent' : '#000129', WebkitTextStroke: i % 2 ? '2px #000129' : '0' }}>{w}</span>
+      <Star size={22} fill="#000129" color="#000129" />
     </span>
   ));
   return (

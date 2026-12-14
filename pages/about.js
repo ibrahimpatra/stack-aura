@@ -59,7 +59,7 @@ export default function About() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {t('aboutPage.values').map((v, i) => { const Icon = ICONS[i]; return (
                 <div key={v.title} className={`card p-7 reveal delay-${(i % 3) + 1}`}>
-                  <div className="flex items-center justify-center mb-5" style={{ width: 52, height: 52, background: 'rgba(219,51,61,0.14)', color: '#FF5A63', borderRadius: 4 }}><Icon size={26} /></div>
+                  <div className="flex items-center justify-center mb-5" style={{ width: 52, height: 52, background: 'rgba(219,51,61,0.14)', color: '#C4222C', borderRadius: 4 }}><Icon size={26} /></div>
                   <h3 className="font-bold mb-2" style={{ fontFamily: 'Syne,sans-serif', color: 'var(--ink)', fontSize: '1.3rem' }}>{v.title}</h3>
                   <p style={{ color: 'var(--body)', fontSize: '1.08rem' }}>{v.desc}</p>
                 </div>
@@ -74,7 +74,7 @@ export default function About() {
             <h2 className="font-extrabold mb-3" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2rem,4vw,3rem)', color: '#fff' }}>{t('aboutPage.ctaT')}</h2>
             <p className="mb-7" style={{ color: '#fff', fontSize: '1.25rem' }}>{t('aboutPage.ctaD')}</p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-navy" style={{ background: '#0E0E10', color: '#fff', borderColor: '#0E0E10' }}>{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
+              <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-navy" style={{ background: '#000129', color: '#fff', borderColor: '#000129' }}>{t('common.quote')} <ArrowRight size={20} className="flip-rtl" /></a>
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost" style={{ color: '#fff', borderColor: '#fff' }}><WhatsAppIcon size={20} /> {t('common.whatsappUs')}</a>
             </div>
           </div>

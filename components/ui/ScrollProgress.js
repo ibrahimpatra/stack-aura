@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useT } from '../../lib/i18n';
 
-// Mobile-only line above the navbar: the red part is how far the reader has come,
+// Line above the navbar: the red part is how far the reader has come,
 // the dark part is how much page is left. Updates via transform (no re-renders).
 export default function ScrollProgress() {
   const bar = useRef(null);
@@ -26,7 +26,7 @@ export default function ScrollProgress() {
     };
   }, []);
   return (
-    <div aria-hidden="true" className="md:hidden" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 4, zIndex: 70, background: '#2A2B2F', pointerEvents: 'none' }}>
+    <div aria-hidden="true" style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 4, zIndex: 70, background: '#2A2B2F', pointerEvents: 'none' }}>
       <div ref={bar} style={{ height: '100%', background: '#DB333D', transformOrigin: isAr ? 'right' : 'left', transform: 'scaleX(0)', willChange: 'transform' }} />
     </div>
   );

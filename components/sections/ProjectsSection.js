@@ -16,7 +16,7 @@ export default function ProjectsSection({ projects = [] }) {
         <div className="flex items-end justify-between mb-12 gap-4 flex-wrap">
           <div className="reveal">
             <div className="section-label mb-4">{t('projects.label')}</div>
-            <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(2.1rem,4.4vw,3.4rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>{t('projects.title')}</h2>
+            <h2 className="font-extrabold" style={{ fontFamily: 'Syne,sans-serif', fontSize: 'clamp(1.8rem,3.6vw,2.7rem)', color: 'var(--ink)', letterSpacing: '-0.02em' }}>{t('projects.title')}</h2>
           </div>
           <Link href="/projects" className="flex items-center gap-2 font-semibold reveal" style={{ color: 'var(--red-hi)', fontSize: '1.1rem' }}>{t('projects.all')} <ArrowRight size={18} className="flip-rtl" /></Link>
         </div>
