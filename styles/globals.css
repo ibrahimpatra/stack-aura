@@ -4,16 +4,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ───────── palette: dark blue + red + grey (white only for text) ───────── */
+/* ───────── palette: dark grey + white + red, navy accent (white only for text) ───────── */
 :root {
-  --navy: #000129; --deep: #00001A; --slate: #14172E; --slate-2: #1D2140;
+  --navy: #000129; --deep: #0E0E10; --slate: #1C1D20; --slate-2: #26272B;
   --red: #DB333D;
   /* surface variables: dark by default */
-  --bg: #000129; --bg2: #14172E; --card: #070B3B; --line: #2A2F57;
+  --bg: #151517; --bg2: #1C1D20; --card: #1E1F23; --line: #34363B;
   --ink: #F3F4FA; --ink2: #E4E6F2; --body: #C3C7DB; --mute: #8D93B5; --red-hi: #FF5A63;
   --tint: rgba(255,255,255,0.06); --tint-line: rgba(255,255,255,0.14);
-  --pill-bg: #14172E; --pill-line: #343A6A; --pill-ink: #E4E6F2; --ghost-line: #5B6290;
-  --input-bg: #0A0F45; --input-line: #3A4073;
+  --pill-bg: #1C1D20; --pill-line: #3D3F45; --pill-ink: #E6E7EA; --ghost-line: #6B6E76;
+  --input-bg: #232427; --input-line: #45474D;
 }
 /* Light surface: add className="light" to any section for a light band (keeps the page from feeling all-dark) */
 .light, .light-ui {
@@ -29,7 +29,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 body {
-  background: var(--navy); color: var(--body);
+  background: var(--bg); color: var(--body);
   font-family: 'IBM Plex Sans', sans-serif; font-size: 1.125rem; line-height: 1.7;
   overflow-x: hidden; -webkit-font-smoothing: antialiased;
 }
@@ -47,7 +47,7 @@ section { position: relative; }
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--deep); }
-::-webkit-scrollbar-thumb { background: #3A4073; border-radius: 0; }
+::-webkit-scrollbar-thumb { background: #45474D; border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--red); }
 
 /* ───────── scroll reveal ───────── */
@@ -92,7 +92,7 @@ section { position: relative; }
 .btn-primary { background: var(--red); color: #fff; border: 2px solid var(--red); box-shadow: 4px 4px 0 #6E0F17; }
 .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #6E0F17; }
 .btn-primary:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #6E0F17; }
-.btn-navy { background: var(--slate-2); color: #fff; border: 2px solid var(--line); }
+.btn-navy { background: #0B1148; color: #fff; border: 2px solid var(--line); }
 .btn-navy:hover { border-color: var(--red); }
 .btn-ghost { background: transparent; border: 2px solid var(--ghost-line); color: var(--ink); }
 .btn-ghost:hover { border-color: var(--red-hi); color: var(--red-hi); }

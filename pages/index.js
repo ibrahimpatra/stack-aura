@@ -37,7 +37,7 @@ export default function Home({ projects, posts, projectClients, technologies }) 
   return (
     <>
       <SEOHead {...seo} structuredData={structuredData} />
-      <div style={{ background: '#000129' }}>
+      <div style={{ background: '#151517' }}>
         <Navbar />
         <Hero />
         <Ticker />

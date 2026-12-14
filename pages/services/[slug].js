@@ -95,12 +95,12 @@ export default function ServicePage({ slug, technologies = [] }) {
             </div>
 
             <aside className="space-y-6">
-              <div className="p-7 reveal-right" style={{ background: '#000129', borderRadius: 6, boxShadow: '8px 8px 0 #DB333D', position: 'sticky', top: 100 }}>
+              <div className="p-7 reveal-right" style={{ background: '#151517', borderRadius: 6, boxShadow: '8px 8px 0 #DB333D', position: 'sticky', top: 100 }}>
                 <h3 className="font-extrabold mb-2" style={{ fontFamily: 'Syne,sans-serif', color: '#fff', fontSize: '1.4rem' }}>{t('services.readyTitle')}</h3>
                 <p className="mb-5" style={{ color: '#C3C7DB', fontSize: '1.05rem' }}>{t('services.readyText')}</p>
                 <a href={waLink(t('wa.msg'))} target="_blank" rel="noopener noreferrer" className="btn-primary w-full mb-3">{t('common.quote')}</a>
-                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full" style={{ color: '#fff', borderColor: '#5B6290' }}><WhatsAppIcon size={18} /> {t('common.whatsappUs')}</a>
-                <div className="mt-7 pt-6" style={{ borderTop: '1px solid #2A2F57' }}>
+                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full" style={{ color: '#fff', borderColor: '#6B6E76' }}><WhatsAppIcon size={18} /> {t('common.whatsappUs')}</a>
+                <div className="mt-7 pt-6" style={{ borderTop: '1px solid #34363B' }}>
                   <div className="font-bold mb-3" style={{ color: '#fff' }}>{t('services.otherServices')}</div>
                   {SERVICES.filter((s) => s.slug !== slug).map((s) => (
                     <Link key={s.slug} href={`/services/${s.slug}`} className="flex items-center gap-3 py-2.5" style={{ color: '#C3C7DB', fontSize: '1.02rem' }}
