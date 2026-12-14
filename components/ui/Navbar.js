@@ -100,7 +100,7 @@ export default function Navbar() {
             aria-label={isAr ? 'Switch to English' : 'التبديل إلى العربية'}>
             <Languages size={17} /> {isAr ? 'EN' : 'عربي'}
           </Link>
-          <button className="p-1.5 sm:p-2 text-white" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t('nav.close') : t('nav.menu')}>
+          <button className="p-1.5 sm:p-2" style={{ color: '#000129' }} onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t('nav.close') : t('nav.menu')}>
             {menuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
         </div>
