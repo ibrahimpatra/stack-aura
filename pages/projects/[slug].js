@@ -233,6 +233,12 @@ export async function getServerSideProps({ params, res }) {
     const data = d.data();
     const project = {
       id: d.id,
+      metaTitle: data.metaTitle || '',
+      metaDescription: data.metaDescription || '',
+      metaTitle_ar: data.metaTitle_ar || '',
+      metaDescription_ar: data.metaDescription_ar || '',
+      keywords: Array.isArray(data.keywords) ? data.keywords : [],
+      
       title: data.title || '', title_ar: data.title_ar || '',
       slug: data.slug || slug,
       client: data.client || '',
