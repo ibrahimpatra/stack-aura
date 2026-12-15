@@ -11,10 +11,9 @@ const nextConfig = {
     // Nice own-domain image URLs: /media/my-photo.webp
     return [
       { source: '/media/:name', destination: '/api/media/:name' },
-      // the sitemap is a plain API response (full control of Content-Type), served at the normal sitemap URLs
-      { source: '/sitemap.xml', destination: '/api/sitemap' },
-      { source: '/sitemap-0.xml', destination: '/api/sitemap' },
-      { source: '/server-sitemap.xml', destination: '/api/sitemap' },
+      // the sitemap is the page pages/sitemap.xml.js; these older names point to the same page
+      { source: '/sitemap-0.xml', destination: '/sitemap.xml' },
+      { source: '/server-sitemap.xml', destination: '/sitemap.xml' },
     ];
   },
   async headers() {
