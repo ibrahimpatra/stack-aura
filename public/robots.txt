@@ -11,3 +11,5 @@ Allow: /tech/
 Allow: /og/
 
 Sitemap: https://www.stackaura.cc/sitemap.xml
+Sitemap: https://www.stackaura.cc/stackaura-sitemap.xml
+Sitemap: https://www.stackaura.cc/sitemap.txt
