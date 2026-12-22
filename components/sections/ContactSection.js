@@ -34,7 +34,7 @@ export default function ContactSection({ full = false }) {
   };
 
   const items = [
-    { icon: <Mail size={20} />, l: t('contact.email'), v: SITE.email, href: `mailto:${SITE.email}`, ltr: true },
+    { icon: <Mail size={20} />, l: t('contact.email'), v: SITE.email, href: `mailto:${SITE.inbox}`, ltr: true },
     { icon: <WhatsAppIcon size={20} />, l: t('contact.whatsapp'), v: `+${SITE.whatsapp}`, href: `https://wa.me/${SITE.whatsapp}`, ltr: true },
     { icon: <Globe size={20} />, l: t('contact.basedIn'), v: t('contact.location') },
   ];
