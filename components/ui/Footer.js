@@ -28,7 +28,7 @@ export default function Footer() {
             <div className="mb-5"><Logo /></div>
             <p className="leading-relaxed mb-5" style={{ color: '#45474F', maxWidth: 400, fontSize: '1.05rem' }}>{t('footer.text')}</p>
             <div className="space-y-2 mb-6" style={{ fontSize: '1.05rem' }}>
-              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2" style={{ color: '#000129' }}><Mail size={17} style={{ color: '#DB333D' }} /> <span dir="ltr">{SITE.email}</span></a>
+              <a href={`mailto:${SITE.inbox}`} className="flex items-center gap-2" style={{ color: '#000129' }}><Mail size={17} style={{ color: '#DB333D' }} /> <span dir="ltr">{SITE.email}</span></a>
               <a href={`https://wa.me/${SITE.whatsapp}`} className="flex items-center gap-2" style={{ color: '#000129' }}><WhatsAppIcon size={17} style={{ color: '#DB333D' }} /> {t('contact.whatsapp')}: <span dir="ltr">+{SITE.whatsapp}</span></a>
               <span className="flex items-center gap-2" style={{ color: '#000129' }}><MapPin size={17} style={{ color: '#DB333D' }} /> {t('contact.location')}</span>
             </div>
