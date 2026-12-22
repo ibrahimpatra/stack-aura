@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
+import AdminNav from '../../components/admin/AdminNav';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
@@ -49,10 +50,7 @@ export default function AssistantAdmin() {
     <>
       <Head><title>Assistant | stackaura.cc Admin</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-        <div className="px-6 py-4 flex items-center gap-3" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
-          <Link href="/admin" className="flex items-center gap-1.5" style={{ color: '#4B5563' }}><ArrowLeft size={16} /> Dashboard</Link>
-          <span style={{ color: '#9CA3AF' }}>|</span><span className="font-semibold" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>AI Assistant</span>
-        </div>
+        <AdminNav />
         <div className="max-w-4xl mx-auto px-6 py-8">
           <p className="mb-6" style={{ color: '#4B5563' }}>The assistant answers from your services, projects and blog automatically. When it cannot answer, the question shows up here: write the answer once and it knows it forever.</p>
           <div className="flex flex-wrap gap-2 mb-6">
