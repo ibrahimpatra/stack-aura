@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
+import AdminNav from '../../components/admin/AdminNav';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
@@ -105,10 +106,7 @@ export default function Health() {
     <>
       <Head><title>System check | stackaura.cc Admin</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-        <div className="px-6 py-4 flex items-center gap-3" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
-          <Link href="/admin" className="flex items-center gap-1.5" style={{ color: '#4B5563' }}><ArrowLeft size={16} /> Dashboard</Link>
-          <span style={{ color: '#9CA3AF' }}>|</span><span className="font-semibold" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>System check</span>
-        </div>
+        <AdminNav />
         <div className="max-w-3xl mx-auto px-6 py-8">
           <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
             <p style={{ color: '#4B5563' }}>Tests login, database, image upload and the AI with real requests, and tells you how to fix anything that fails.</p>

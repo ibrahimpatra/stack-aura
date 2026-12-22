@@ -81,7 +81,7 @@ export default function BlogEditor() {
       <Head><title>{id ? 'Edit Post' : 'New Post'} | stackaura.cc Admin</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
         {/* Top bar */}
-        <div className="px-6 py-4 flex items-center justify-between sticky top-0 z-50" style={{ background: '#F0EFF2', borderBottom: '1px solid #1A2236' }}>
+        <div className="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-y-2 gap-x-3 sticky top-0 z-50" style={{ background: '#F0EFF2', borderBottom: '1px solid #1A2236' }}>
           <div className="flex items-center gap-3">
             <Link href="/admin" className="flex items-center gap-1.5 text-xs" style={{ color: '#6B7280', fontFamily: 'IBM Plex Sans,sans-serif' }}>
               <ArrowLeft size={13} /> Dashboard

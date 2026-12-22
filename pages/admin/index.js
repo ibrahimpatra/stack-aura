@@ -1,3 +1,4 @@
+import AdminNav from '../../components/admin/AdminNav';
 import { useEffect, useState, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
@@ -68,25 +69,7 @@ export default function Admin() {
     <>
       <Head><title>Admin | stackaura.cc</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-        {/* Top bar */}
-        <div className="px-6 py-4 flex items-center justify-between" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#DB333D,#c2282f)' }}>
-              <span className="text-white font-bold text-xs" style={{ fontFamily: 'Syne,sans-serif' }}>S</span>
-            </div>
-            <span className="font-semibold text-sm" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>Admin Panel</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/admin/health" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>System check</Link>
-            <Link href="/admin/ai" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>AI usage</Link>
-            <Link href="/admin/assistant" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>AI Assistant</Link>
-            <Link href="/admin/tags" className="text-xs font-semibold" style={{ color: '#DB333D', fontFamily: 'IBM Plex Sans,sans-serif' }}>Tags &amp; Technologies</Link>
-            <Link href="/" className="text-xs" style={{ color: '#6B7280', fontFamily: 'IBM Plex Sans,sans-serif' }}>View Site</Link>
-            <button onClick={logout} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg" style={{ background: '#DDE1EA', color: '#4B5563', fontFamily: 'IBM Plex Sans,sans-serif' }}>
-              <LogOut size={13} /> Logout
-            </button>
-          </div>
-        </div>
+        <AdminNav />
 
         <div className="max-w-6xl mx-auto px-6 py-10">
           {loadError && (

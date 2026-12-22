@@ -10,11 +10,27 @@ export default function ContactSection({ full = false }) {
   const { t, isAr } = useT();
   const [form, setForm] = useState({ name: '', email: '', service: '', message: '' });
   const up = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | failed
+  const [hp, setHp] = useState(''); // hidden field: only bots fill it
 
-  const send = (e) => {
-    e.preventDefault();
+  const waLink = () => {
     const msg = encodeURIComponent(`${isAr ? 'هلا stackaura.cc!' : 'Hi stackaura.cc!'}\n\n${t('contact.name')}: ${form.name}\n${t('contact.emailField')}: ${form.email}\n${t('contact.service')}: ${form.service}\n\n${t('contact.message')}:\n${form.message}`);
-    window.open(`https://wa.me/${SITE.whatsapp}?text=${msg}`, '_blank');
+    return `https://wa.me/${SITE.whatsapp}?text=${msg}`;
+  };
+
+  // The message is saved on the server (Admin → Messages) and emailed to the owner. If that fails, WhatsApp is offered instead.
+  const send = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+    setStatus('sending');
+    try {
+      const r = await fetch('/api/contact', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...form, website: hp, locale: isAr ? 'ar' : 'en', page: typeof window !== 'undefined' ? window.location.pathname : '' }),
+      });
+      setStatus(r.ok ? 'sent' : 'failed');
+      if (r.ok) setForm({ name: '', email: '', service: '', message: '' });
+    } catch { setStatus('failed'); }
   };
 
   const items = [
@@ -52,7 +68,7 @@ export default function ContactSection({ full = false }) {
         </div>
 
         <div className="reveal-right">
-          <form onSubmit={send} className="light p-8 space-y-5" style={{ background: '#F2F3F8', border: '3px solid #F2F3F8', borderRadius: 6, boxShadow: '10px 10px 0 #DB333D' }}>
+          <form onSubmit={send} className="light p-8 space-y-5 relative" style={{ background: '#F2F3F8', border: '3px solid #F2F3F8', borderRadius: 6, boxShadow: '10px 10px 0 #DB333D' }}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="mb-1.5 block font-semibold" style={{ color: 'var(--ink)' }}>{t('contact.name')} *</label>
@@ -74,7 +90,24 @@ export default function ContactSection({ full = false }) {
               <label className="mb-1.5 block font-semibold" style={{ color: 'var(--ink)' }}>{t('contact.message')} *</label>
               <textarea required rows={4} className="input resize-none" placeholder={t('contact.placeholder')} value={form.message} onChange={(e) => up('message')(e.target.value)} />
             </div>
-            <button type="submit" className="btn-primary w-full"><Send size={19} className="flip-rtl" /> {t('contact.send')}</button>
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+              <label>Website <input tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></label>
+            </div>
+            {status === 'sent' && (
+              <div role="status" className="p-4" style={{ background: '#E8F6EC', border: '1px solid #86D3A0', borderRadius: 6, color: '#14532D' }}>
+                <div className="font-bold mb-1">{t('contact.sentTitle')}</div>
+                <p style={{ fontSize: '1.02rem' }}>{t('contact.sentText')}</p>
+              </div>
+            )}
+            {status === 'failed' && (
+              <div role="alert" className="p-4" style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: 6, color: '#7F1D1D' }}>
+                <p style={{ fontSize: '1.02rem' }}>{t('contact.failText')}</p>
+              </div>
+            )}
+            <button type="submit" disabled={status === 'sending'} className="btn-primary w-full" style={status === 'sending' ? { opacity: 0.7 } : undefined}><Send size={19} className="flip-rtl" /> {status === 'sending' ? t('contact.sending') : t('contact.send')}</button>
+            {(status === 'sent' || status === 'failed') && (
+              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost w-full justify-center"><WhatsAppIcon size={19} /> {t('contact.sentWa')}</a>
+            )}
           </form>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Head from 'next/head';
+import AdminNav from '../../components/admin/AdminNav';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../lib/AuthContext';
@@ -38,10 +39,7 @@ export default function AiUsage() {
     <>
       <Head><title>AI usage | stackaura.cc Admin</title><meta name="robots" content="noindex" /></Head>
       <div className="light-ui" dir="ltr" style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-        <div className="px-6 py-4 flex items-center gap-3" style={{ background: '#F0EFF2', borderBottom: '1px solid #DDE1EA' }}>
-          <Link href="/admin" className="flex items-center gap-1.5" style={{ color: '#4B5563' }}><ArrowLeft size={16} /> Dashboard</Link>
-          <span style={{ color: '#9CA3AF' }}>|</span><span className="font-semibold" style={{ fontFamily: 'Syne,sans-serif', color: '#000129' }}>AI usage</span>
-        </div>
+        <AdminNav />
         <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <p style={{ color: '#4B5563' }}>Every call to Google Gemini: which model answered, how long it took, and whether a fallback was used. Slow or retired models show up here before visitors notice.</p>
