@@ -6,7 +6,7 @@ import { useT, loc } from '../../lib/i18n';
 const KEY = 'stackaura_blog_popup_seen';
 const SKIP = /^\/(blog|admin|login|contact)/;
 
-// A small "New on the blog" card that slides in once, a few seconds after a visitor lands. Closing it (or opening the post)
+// A slim "New on the blog" bar that drops in once, a few seconds after a visitor lands. Closing it (or opening the post)
 // remembers the post, so it only comes back when a newer article is published. Nothing blocks the page.
 export default function BlogPopup({ path }) {
   const { t, locale } = useT();
@@ -15,7 +15,7 @@ export default function BlogPopup({ path }) {
 
   useEffect(() => {
     if (SKIP.test(path)) { setShow(false); return undefined; }
-    let dead = false, timer;
+    let dead = false, timer, hide;
     (async () => {
       try {
         const r = await fetch('/api/latest-post');
@@ -24,10 +24,10 @@ export default function BlogPopup({ path }) {
         let seen = ''; try { seen = localStorage.getItem(KEY) || ''; } catch {}
         if (seen === p.slug) return;
         setPost(p);
-        timer = setTimeout(() => { if (!dead) setShow(true); }, 9000);
+        timer = setTimeout(() => { if (!dead) { setShow(true); hide = setTimeout(() => { if (!dead) setShow(false); }, 14000); } }, 6000);
       } catch {}
     })();
-    return () => { dead = true; clearTimeout(timer); };
+    return () => { dead = true; clearTimeout(timer); clearTimeout(hide); };
   }, [path]);
 
   const close = () => { setShow(false); try { localStorage.setItem(KEY, post?.slug || ''); } catch {} };
@@ -36,18 +36,21 @@ export default function BlogPopup({ path }) {
   if (!title) return null;
   return (
     <>
-      <style>{`.blog-pop{position:fixed;z-index:85;inset-inline-start:16px;bottom:16px;width:min(360px,calc(100vw - 32px));animation:blogpop .5s cubic-bezier(.2,.9,.3,1.2) both}
-      @media (max-width:640px){.blog-pop{bottom:150px}}
-      @keyframes blogpop{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
-      @media (prefers-reduced-motion:reduce){.blog-pop{animation:none}}`}</style>
-      <aside className="blog-pop" role="complementary" aria-label={t('blogPopup.label')}
-        style={{ background: '#fff', border: '2px solid #DADADF', borderRadius: 8, boxShadow: '6px 6px 0 #DB333D', padding: '16px 18px', color: '#000129' }}>
-        <button onClick={close} aria-label={t('blogPopup.close')} style={{ position: 'absolute', top: 8, insetInlineEnd: 8, background: 'none', border: 0, cursor: 'pointer', color: '#6B7280', padding: 6 }}><X size={18} /></button>
-        <div style={{ font: '700 0.78rem IBM Plex Sans,sans-serif', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#DB333D', marginBottom: 6 }}>{t('blogPopup.label')}</div>
-        <div style={{ font: '800 1.12rem/1.3 Syne,sans-serif', paddingInlineEnd: 22 }}>{title}</div>
-        <Link href={`/blog/${post.slug}`} onClick={close} className="inline-flex items-center gap-2 font-bold" style={{ marginTop: 12, color: '#DB333D', fontSize: '1rem' }}>
-          {t('blogPopup.read')} <ArrowRight size={16} className="flip-rtl" />
+      <style>{`.blog-bar{position:fixed;z-index:85;top:88px;left:50%;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));animation:blogbar .45s ease both}
+      @media (max-width:1023px){.blog-bar{top:74px}}
+      @keyframes blogbar{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+      @media (prefers-reduced-motion:reduce){.blog-bar{animation:none}}
+      .blog-bar .bl{display:inline-block}
+      @media (max-width:640px){.blog-bar .bl{display:none}}
+      .blog-bar .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`}</style>
+      <aside className="blog-bar" role="status" aria-label={t('blogPopup.label')}
+        style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#000129', color: '#fff', borderRadius: 999, boxShadow: '0 8px 24px rgba(0,1,41,.28)', padding: '8px 8px 8px 16px' }}>
+        <span className="bl" style={{ flex: 'none', background: '#DB333D', color: '#fff', font: '700 0.7rem IBM Plex Sans,sans-serif', letterSpacing: '0.1em', textTransform: 'uppercase', borderRadius: 999, padding: '4px 10px' }}>{t('blogPopup.label')}</span>
+        <span className="bt" style={{ flex: 1, minWidth: 0, font: '600 0.92rem IBM Plex Sans,sans-serif' }}>{title}</span>
+        <Link href={`/blog/${post.slug}`} onClick={close} className="font-bold" style={{ flex: 'none', background: '#fff', color: '#000129', borderRadius: 999, padding: '7px 14px', fontSize: '0.88rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          {t('blogPopup.read')} <ArrowRight size={14} className="flip-rtl" />
         </Link>
+        <button onClick={close} aria-label={t('blogPopup.close')} style={{ flex: 'none', background: 'none', border: 0, cursor: 'pointer', color: '#C9CCEC', padding: 6, display: 'flex' }}><X size={16} /></button>
       </aside>
     </>
   );
